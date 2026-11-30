@@ -195,6 +195,34 @@
       #voice-modal-overlay.open {
         display: flex;
       }
+
+      /* Start screen: browsers only allow speech after a tap */
+      #start-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 50;
+        display: none;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        gap: 12px;
+        width: 100%;
+        background: rgba(18, 18, 18, 0.92);
+        border: none;
+        color: var(--accent-color);
+        font-size: 2.5rem;
+        font-weight: bold;
+        cursor: pointer;
+        touch-action: manipulation;
+      }
+      #start-overlay.open {
+        display: flex;
+      }
+      #start-overlay span {
+        font-size: 1rem;
+        font-weight: normal;
+        color: #888;
+      }
       #voice-modal {
         background: #1a1a1a;
         border: 1px solid #333;
@@ -293,6 +321,11 @@
       </div>
     </div>
 
+    <button id="start-overlay" class="open" onclick="start()">
+      ▶ Start
+      <span id="start-course"></span>
+    </button>
+
     <script>
       // Two courses share this page: German -> English (texts_de.json) and
       // Italian -> English (texts_it.json). Each course keeps its own
@@ -305,13 +338,29 @@
       const TEXTS_BASE = "https://raw.githubusercontent.com/GeorgeAndreasNechita/GeorgeAndreasNechita.github.io/refs/heads/main/";
 
       // ?course=it or ?course=de in the URL picks (and remembers) a course,
-      // so each learner can bookmark their own link.
+      // so each learner can bookmark their own link. The address always
+      // shows the current course, so a bookmark or reload keeps it.
       const urlCourse = new URLSearchParams(location.search).get("course");
       if (COURSES[urlCourse]) localStorage.setItem("course", urlCourse);
       let courseId = COURSES[localStorage.getItem("course")] ? localStorage.getItem("course") : "de";
 
       function course() { return COURSES[courseId]; }
       function key(name) { return name + course().suffix; }
+
+      function showCourseInUrl() {
+        const url = new URL(location.href);
+        url.searchParams.set("course", courseId);
+        history.replaceState(null, "", url);
+      }
+      showCourseInUrl();
+
+      function escapeHtml(s) {
+        return String(s ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
 
       let texts = [];
       let settings = {};
@@ -326,12 +375,22 @@
       function switchCourse() {
         courseId = courseId === "de" ? "it" : "de";
         localStorage.setItem("course", courseId);
-        window.speechSynthesis.cancel();
+        showCourseInUrl();
+        stopSpeech();
         loadSettings();
         loadTexts();
       }
 
-      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+      // Speech is blocked until the first tap, so the page opens on a
+      // Start screen. Speaking an empty line inside the tap unlocks it on
+      // iOS, where the real sentence only follows after a short wait.
+      let started = false;
+      function start() {
+        started = true;
+        document.getElementById("start-overlay").classList.remove("open");
+        window.speechSynthesis.speak(new SpeechSynthesisUtterance(""));
+        speakCurrent();
+      }
 
       // Helper function to find voices properly on iOS and other browsers
       function getVoice(lang) {
@@ -385,7 +444,7 @@
         voices.forEach(v => {
           const btn = document.createElement('button');
           btn.className = 'voice-option' + (v.voiceURI === currentURI ? ' current' : '');
-          btn.innerHTML = `${v.name}<span class="voice-option-lang">${v.lang}${v.voiceURI === currentURI ? ' · current' : ''}</span>`;
+          btn.innerHTML = `${escapeHtml(v.name)}<span class="voice-option-lang">${escapeHtml(v.lang)}${v.voiceURI === currentURI ? ' · current' : ''}</span>`;
           btn.onclick = () => selectVoice(shortLang, v.voiceURI, v.name);
           list.appendChild(btn);
         });
@@ -437,7 +496,9 @@
           if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
           const body = (await res.text()).trim();
           if (loadingId !== courseId) return; // switched course while loading
-          texts = body ? JSON.parse(body) : [];
+          const parsed = body ? JSON.parse(body) : [];
+          if (!Array.isArray(parsed)) throw new Error(`${course().file} is not a list`);
+          texts = parsed;
           renderData();
         } catch (e) {
           if (loadingId !== courseId) return;
@@ -468,6 +529,7 @@
         const tag = c.short.toUpperCase();
         document.title = `${c.name} Trainer`;
         document.getElementById("course-toggle").innerHTML = `${c.flag} ${c.name}`;
+        document.getElementById("start-course").innerHTML = `${c.flag} ${c.name} → English`;
         document.getElementById("lang1-voice").innerHTML = `${tag} Voice`;
 
         const lang1Btn = document.getElementById("lang1-toggle");
@@ -485,10 +547,26 @@
       // Firing multiple speak() calls back-to-back (the old loop) is what
       // caused the distorted/sped-up audio on iOS Safari - Chrome and
       // Android tolerate a stacked queue fine, iOS's speech engine doesn't.
-      async function speakCurrent() {
-        const item = texts[getCurrentIndex()];
-        if (!item) return;
+      //
+      // Each run gets a number. Cancelling a line fires its end/error event,
+      // which would otherwise start the old sentence's next repeat; a run
+      // that is no longer the latest stops there instead.
+      let speechRun = 0;
+      // Chrome can throw away an utterance nothing refers to, and then it
+      // never reports "end": keep the one being spoken here.
+      let currentUtterance = null;
+
+      function stopSpeech() {
+        speechRun++;
+        currentUtterance = null;
         window.speechSynthesis.cancel();
+      }
+
+      async function speakCurrent() {
+        stopSpeech();
+        const run = speechRun;
+        const item = texts[getCurrentIndex()];
+        if (!item || !started) return;
 
         // Wait (briefly) for iOS to hand us its real voice list before
         // building utterances - otherwise getVoice() finds nothing and
@@ -497,6 +575,7 @@
           voicesReady,
           new Promise((resolve) => setTimeout(resolve, 300)),
         ]);
+        if (run !== speechRun) return; // NEXT, Repeat or a course switch came first
 
         const queue = [];
         for (let i = 0; i < settings.lang1Repeat; i++) {
@@ -506,11 +585,15 @@
           queue.push({ text: lang2Of(item), lang: "en-US" });
         }
 
-        playQueue(queue, 0);
+        playQueue(queue, 0, run);
       }
 
-      function playQueue(queue, index) {
-        if (index >= queue.length) return;
+      function playQueue(queue, index, run) {
+        if (run !== speechRun) return;
+        if (index >= queue.length) {
+          currentUtterance = null;
+          return;
+        }
 
         const { text, lang } = queue[index];
         const m = new SpeechSynthesisUtterance(text);
@@ -521,14 +604,16 @@
         const voice = getVoice(lang);
         if (voice) m.voice = voice;
 
-        m.onend = () => playQueue(queue, index + 1);
-        m.onerror = () => playQueue(queue, index + 1); // don't get stuck if one utterance fails
+        m.onend = () => playQueue(queue, index + 1, run);
+        m.onerror = () => playQueue(queue, index + 1, run); // don't get stuck if one utterance fails
 
+        currentUtterance = m;
         window.speechSynthesis.speak(m);
       }
 
       function getCurrentIndex() {
-        return parseInt(localStorage.getItem(key("vocabulary_index")) || "0");
+        const i = parseInt(localStorage.getItem(key("vocabulary_index")) || "0");
+        return Number.isNaN(i) || i < 0 ? 0 : i;
       }
 
       function setCurrentIndex(i) {
@@ -547,24 +632,26 @@
         const idx = getCurrentIndex();
         const container = document.getElementById("content-container");
         const nextBtn = document.querySelector(".next-btn");
-        if (!texts.length) {
-          container.innerHTML = `No ${course().name} texts yet (${course().file} is empty).`;
-          nextBtn.disabled = true;
-          return;
-        }
-        if (idx >= texts.length) {
-          container.innerHTML = "End!";
+        const repeatBtn = document.getElementById("repeat-btn-el");
+        const counter = document.getElementById("counter-display");
+        if (!texts.length || idx >= texts.length) {
+          stopSpeech();
+          container.innerHTML = texts.length
+            ? "End!"
+            : `No ${course().name} texts yet (${course().file} is empty).`;
+          repeatBtn.style.display = "none";
+          counter.innerHTML = texts.length ? `${texts.length} of ${texts.length}` : "";
           nextBtn.disabled = true;
           return;
         }
 
         const item = texts[idx];
-        const lang1Text = lang1Of(item);
-        const lang2Text = lang2Of(item);
+        const lang1Text = escapeHtml(lang1Of(item));
+        const lang2Text = escapeHtml(lang2Of(item));
 
         container.innerHTML = `<div class="tr-lang1">${lang1Text}</div><div class="tr-lang2">${lang2Text}</div>`;
-        document.getElementById("repeat-btn-el").style.display = "inline-block";
-        document.getElementById("counter-display").innerHTML = `${idx + 1} of ${texts.length}`;
+        repeatBtn.style.display = "inline-block";
+        counter.innerHTML = `${idx + 1} of ${texts.length}`;
         nextBtn.disabled = false;
         speakCurrent();
       }
@@ -572,27 +659,6 @@
       function incrementIndex() {
         setCurrentIndex(getCurrentIndex() + 1);
         renderData();
-      }
-
-      // Debug helper: shows exactly what voices iOS (or any browser) is
-      // reporting for German/English, so you can see on-device whether an
-      // Enhanced/Premium voice is actually installed, without needing a
-      // Mac + Safari remote inspector.
-      function showVoices() {
-        const voices = window.speechSynthesis.getVoices();
-        const relevant = voices.filter(v => v.lang.startsWith(course().short) || v.lang.startsWith("en"));
-
-        if (!relevant.length) {
-          alert("No voices reported yet (list may still be loading). Try again in a second, or reload the page.");
-          return;
-        }
-
-        const lines = relevant.map(v => {
-          const picked = getVoice(v.lang) === v ? " <-- PICKED" : "";
-          return `${v.name} | ${v.lang} | ${v.voiceURI}${picked}`;
-        });
-
-        alert(`Found ${relevant.length} ${course().short.toUpperCase()}/EN voice(s):\n\n` + lines.join("\n\n"));
       }
 
       function changeIndex() {
