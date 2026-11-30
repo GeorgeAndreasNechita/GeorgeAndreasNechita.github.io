@@ -195,34 +195,6 @@
       #voice-modal-overlay.open {
         display: flex;
       }
-
-      /* Start screen: browsers only allow speech after a tap */
-      #start-overlay {
-        position: fixed;
-        inset: 0;
-        z-index: 50;
-        display: none;
-        flex-direction: column;
-        justify-content: center;
-        align-items: center;
-        gap: 12px;
-        width: 100%;
-        background: rgba(18, 18, 18, 0.92);
-        border: none;
-        color: var(--accent-color);
-        font-size: 2.5rem;
-        font-weight: bold;
-        cursor: pointer;
-        touch-action: manipulation;
-      }
-      #start-overlay.open {
-        display: flex;
-      }
-      #start-overlay span {
-        font-size: 1rem;
-        font-weight: normal;
-        color: #888;
-      }
       #voice-modal {
         background: #1a1a1a;
         border: 1px solid #333;
@@ -321,11 +293,6 @@
       </div>
     </div>
 
-    <button id="start-overlay" class="open" onclick="start()">
-      ▶ Start
-      <span id="start-course"></span>
-    </button>
-
     <script>
       // Two courses share this page: German -> English (texts_de.json) and
       // Italian -> English (texts_it.json). Each course keeps its own
@@ -381,16 +348,16 @@
         loadTexts();
       }
 
-      // Speech is blocked until the first tap, so the page opens on a
-      // Start screen. Speaking an empty line inside the tap unlocks it on
-      // iOS, where the real sentence only follows after a short wait.
-      let started = false;
-      function start() {
-        started = true;
-        document.getElementById("start-overlay").classList.remove("open");
+      // Browsers may block speech until the first tap. The first sentence
+      // is tried at once; if it was blocked, the first tap anywhere
+      // (other than a button, which speaks anyway) plays it. Speaking an
+      // empty line inside that tap unlocks speech on iOS for good.
+      let speechBlocked = false;
+      document.addEventListener("pointerdown", (e) => {
         window.speechSynthesis.speak(new SpeechSynthesisUtterance(""));
-        speakCurrent();
-      }
+        if (speechBlocked && !e.target.closest("button")) speakCurrent();
+        speechBlocked = false;
+      }, { once: true });
 
       // Helper function to find voices properly on iOS and other browsers
       function getVoice(lang) {
@@ -528,9 +495,7 @@
         const c = course();
         const tag = c.short.toUpperCase();
         document.title = `${c.name} Trainer`;
-        document.getElementById("course-toggle").innerHTML = `${c.flag} ${c.name}`;
-        document.getElementById("start-course").innerHTML = `${c.flag} ${c.name} → English`;
-        document.getElementById("lang1-voice").innerHTML = `${tag} Voice`;
+        document.getElementById("course-toggle").innerHTML = `${c.flag} ${c.name}`;        document.getElementById("lang1-voice").innerHTML = `${tag} Voice`;
 
         const lang1Btn = document.getElementById("lang1-toggle");
         const lang2Btn = document.getElementById("lang2-toggle");
@@ -566,7 +531,7 @@
         stopSpeech();
         const run = speechRun;
         const item = texts[getCurrentIndex()];
-        if (!item || !started) return;
+        if (!item) return;
 
         // Wait (briefly) for iOS to hand us its real voice list before
         // building utterances - otherwise getVoice() finds nothing and
@@ -605,7 +570,10 @@
         if (voice) m.voice = voice;
 
         m.onend = () => playQueue(queue, index + 1, run);
-        m.onerror = () => playQueue(queue, index + 1, run); // don't get stuck if one utterance fails
+        m.onerror = (e) => {
+          if (e.error === "not-allowed") { speechBlocked = true; return; } // no tap yet
+          playQueue(queue, index + 1, run); // don't get stuck if one utterance fails
+        };
 
         currentUtterance = m;
         window.speechSynthesis.speak(m);

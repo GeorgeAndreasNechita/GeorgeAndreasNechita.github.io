@@ -1,0 +1,802 @@
+[
+  {
+    "lang1": "Che tempo pazzesco: ieri c'era il sole, oggi grandina.",
+    "lang2": "Crazy weather: yesterday it was sunny, today it's hailing."
+  },
+  {
+    "lang1": "Stamattina non ho sentito la sveglia e sono arrivato tardi.",
+    "lang2": "This morning I didn't hear the alarm and got in late."
+  },
+  {
+    "lang1": "Di solito faccio colazione al volo, in piedi in cucina.",
+    "lang2": "I usually grab breakfast on the go, standing in the kitchen."
+  },
+  {
+    "lang1": "Com'è andato il fine settimana? Hai fatto qualcosa di bello?",
+    "lang2": "How was the weekend? Did you do anything nice?"
+  },
+  {
+    "lang1": "Sono distrutto, stanotte ho dormito sì e no tre ore.",
+    "lang2": "I'm shattered, I barely slept three hours last night."
+  },
+  {
+    "lang1": "Se domani piove, rimandiamo la passeggiata a domenica.",
+    "lang2": "If it rains tomorrow, we'll put the walk off until Sunday."
+  },
+  {
+    "lang1": "Mi sono appena svegliato, dammi dieci minuti per riprendermi.",
+    "lang2": "I've just woken up, give me ten minutes to come round."
+  },
+  {
+    "lang1": "Ultimamente le giornate mi sembrano sempre più corte.",
+    "lang2": "Lately the days seem shorter and shorter to me."
+  },
+  {
+    "lang1": "Non vedo l'ora che arrivi la primavera.",
+    "lang2": "I can't wait for spring to come."
+  },
+  {
+    "lang1": "Ci vediamo dopo pranzo, verso le due e mezza?",
+    "lang2": "Shall we meet after lunch, around half past two?"
+  },
+  {
+    "lang1": "Stasera ho intenzione di andare a letto presto.",
+    "lang2": "I'm planning to go to bed early tonight."
+  },
+  {
+    "lang1": "Che fai di bello stasera?",
+    "lang2": "What are you up to tonight?"
+  },
+  {
+    "lang1": "Fa un freddo cane, mettiti la sciarpa.",
+    "lang2": "It's freezing cold, put your scarf on."
+  },
+  {
+    "lang1": "Scusa il ritardo, il traffico era un disastro.",
+    "lang2": "Sorry I'm late, the traffic was a nightmare."
+  },
+  {
+    "lang1": "Da quanto tempo! Come te la passi?",
+    "lang2": "Long time no see! How are you getting on?"
+  },
+  {
+    "lang1": "Tutto bene, grazie, a parte un po' di stanchezza.",
+    "lang2": "All good, thanks, apart from being a bit tired."
+  },
+  {
+    "lang1": "La domenica mattina mi piace poltrire a letto.",
+    "lang2": "On Sunday mornings I like to laze around in bed."
+  },
+  {
+    "lang1": "Ho dimenticato l'ombrello e mi sono inzuppato.",
+    "lang2": "I forgot my umbrella and got soaked."
+  },
+  {
+    "lang1": "Stamattina c'era una nebbia che non si vedeva niente.",
+    "lang2": "This morning the fog was so thick you couldn't see a thing."
+  },
+  {
+    "lang1": "Ormai fa buio già alle cinque del pomeriggio.",
+    "lang2": "It's already dark by five in the afternoon these days."
+  },
+  {
+    "lang1": "Vorrei prenotare un tavolo per quattro per sabato sera.",
+    "lang2": "I'd like to book a table for four for Saturday evening."
+  },
+  {
+    "lang1": "Ci porta il conto, per favore?",
+    "lang2": "Could you bring us the bill, please?"
+  },
+  {
+    "lang1": "Che cosa mi consiglia come secondo?",
+    "lang2": "What would you recommend as a main course?"
+  },
+  {
+    "lang1": "Sono allergico alle noci: ce ne sono nel sugo?",
+    "lang2": "I'm allergic to nuts: are there any in the sauce?"
+  },
+  {
+    "lang1": "Un caffè macchiato e un cornetto alla crema, grazie.",
+    "lang2": "A macchiato and a custard croissant, thanks."
+  },
+  {
+    "lang1": "La pasta era scotta, ma il vino era ottimo.",
+    "lang2": "The pasta was overcooked, but the wine was excellent."
+  },
+  {
+    "lang1": "Facciamo alla romana o stavolta offro io?",
+    "lang2": "Shall we split the bill, or is it on me this time?"
+  },
+  {
+    "lang1": "Questo risotto è da leccarsi i baffi.",
+    "lang2": "This risotto is finger-licking good."
+  },
+  {
+    "lang1": "Ormai non mangio carne da tre anni.",
+    "lang2": "I haven't eaten meat for three years now."
+  },
+  {
+    "lang1": "Mi passi il sale, per cortesia?",
+    "lang2": "Could you pass me the salt, please?"
+  },
+  {
+    "lang1": "Il sugo deve cuocere a fuoco lento per un'ora.",
+    "lang2": "The sauce has to simmer over a low heat for an hour."
+  },
+  {
+    "lang1": "Ne vuoi ancora un po', o sei pieno?",
+    "lang2": "Do you want a bit more, or are you full?"
+  },
+  {
+    "lang1": "Ho fatto la spesa, ma ho scordato il latte.",
+    "lang2": "I did the shopping but forgot the milk."
+  },
+  {
+    "lang1": "Stasera cucino io: che ne dici di una carbonara?",
+    "lang2": "I'm cooking tonight: how about a carbonara?"
+  },
+  {
+    "lang1": "Avete anche piatti senza glutine?",
+    "lang2": "Do you have any gluten-free dishes too?"
+  },
+  {
+    "lang1": "Per me una margherita e una birra media.",
+    "lang2": "A margherita and a medium beer for me."
+  },
+  {
+    "lang1": "L'acqua la preferisce naturale o frizzante?",
+    "lang2": "Would you like still or sparkling water?"
+  },
+  {
+    "lang1": "Il tiramisù l'ha fatto mia nonna, con la sua ricetta.",
+    "lang2": "My grandmother made the tiramisu, with her own recipe."
+  },
+  {
+    "lang1": "Facciamo un aperitivo prima di cena?",
+    "lang2": "Shall we have an aperitivo before dinner?"
+  },
+  {
+    "lang1": "Mi sa che ho esagerato con il dolce.",
+    "lang2": "I think I overdid it with the dessert."
+  },
+  {
+    "lang1": "Quanto costa questa giacca? Non trovo il cartellino.",
+    "lang2": "How much is this jacket? I can't find the price tag."
+  },
+  {
+    "lang1": "Posso provarla? Dove sono i camerini?",
+    "lang2": "Can I try it on? Where are the changing rooms?"
+  },
+  {
+    "lang1": "Ce l'avete in una taglia più grande?",
+    "lang2": "Do you have it in a bigger size?"
+  },
+  {
+    "lang1": "Vorrei cambiare queste scarpe, mi stanno strette.",
+    "lang2": "I'd like to exchange these shoes, they're too tight."
+  },
+  {
+    "lang1": "Si può pagare con la carta?",
+    "lang2": "Can I pay by card?"
+  },
+  {
+    "lang1": "Mi fa lo scontrino, per favore?",
+    "lang2": "Could I have the receipt, please?"
+  },
+  {
+    "lang1": "È in saldo o è il prezzo pieno?",
+    "lang2": "Is it on sale, or is that the full price?"
+  },
+  {
+    "lang1": "Sto solo dando un'occhiata, grazie.",
+    "lang2": "I'm just looking, thanks."
+  },
+  {
+    "lang1": "Me lo può incartare? È un regalo.",
+    "lang2": "Could you wrap it for me? It's a present."
+  },
+  {
+    "lang1": "Mi dia un etto e mezzo di prosciutto crudo.",
+    "lang2": "Give me a hundred and fifty grams of prosciutto."
+  },
+  {
+    "lang1": "Il negozio resta chiuso per pranzo fino alle quattro.",
+    "lang2": "The shop is closed for lunch until four."
+  },
+  {
+    "lang1": "Ho ordinato online, ma il pacco non è ancora arrivato.",
+    "lang2": "I ordered online, but the parcel hasn't arrived yet."
+  },
+  {
+    "lang1": "Se non le va bene, può restituirla entro trenta giorni.",
+    "lang2": "If it doesn't fit, you can return it within thirty days."
+  },
+  {
+    "lang1": "Questo colore non mi convince, ne avete altri?",
+    "lang2": "I'm not sold on this colour, do you have others?"
+  },
+  {
+    "lang1": "Devo passare in farmacia prima che chiuda.",
+    "lang2": "I need to stop by the pharmacy before it closes."
+  },
+  {
+    "lang1": "Avrei bisogno di qualcosa per il mal di gola.",
+    "lang2": "I need something for a sore throat."
+  },
+  {
+    "lang1": "Il bancomat era guasto, ho dovuto cercarne un altro.",
+    "lang2": "The cash machine was broken, I had to find another one."
+  },
+  {
+    "lang1": "Ci vuole la ricetta per questo farmaco?",
+    "lang2": "Do I need a prescription for this medicine?"
+  },
+  {
+    "lang1": "La pasta costa quasi il doppio rispetto all'anno scorso.",
+    "lang2": "Pasta costs almost twice as much as last year."
+  },
+  {
+    "lang1": "Ho speso un patrimonio in regali di Natale.",
+    "lang2": "I spent a fortune on Christmas presents."
+  },
+  {
+    "lang1": "Lavoro come sviluppatore di videogiochi.",
+    "lang2": "I work as a video game developer."
+  },
+  {
+    "lang1": "In questo periodo sono sommerso di lavoro.",
+    "lang2": "I'm swamped with work at the moment."
+  },
+  {
+    "lang1": "Potresti mandarmi il file entro stasera?",
+    "lang2": "Could you send me the file by this evening?"
+  },
+  {
+    "lang1": "La riunione è stata spostata a giovedì mattina.",
+    "lang2": "The meeting has been moved to Thursday morning."
+  },
+  {
+    "lang1": "Ti rispondo appena ho un attimo libero.",
+    "lang2": "I'll get back to you as soon as I have a free moment."
+  },
+  {
+    "lang1": "Abbiamo una scadenza importante alla fine del mese.",
+    "lang2": "We have an important deadline at the end of the month."
+  },
+  {
+    "lang1": "Questa settimana ho lavorato sempre da casa.",
+    "lang2": "This week I worked from home the whole time."
+  },
+  {
+    "lang1": "Sto cercando di finire questo progetto prima delle ferie.",
+    "lang2": "I'm trying to finish this project before the holidays."
+  },
+  {
+    "lang1": "Il capo vuole parlarti, ti aspetta nel suo ufficio.",
+    "lang2": "The boss wants a word, he's waiting in his office."
+  },
+  {
+    "lang1": "Scusa, mi sono dimenticato di allegare il documento.",
+    "lang2": "Sorry, I forgot to attach the document."
+  },
+  {
+    "lang1": "Non credo che riusciremo a rispettare i tempi.",
+    "lang2": "I don't think we'll manage to stick to the schedule."
+  },
+  {
+    "lang1": "Mettiamoci d'accordo su chi fa cosa.",
+    "lang2": "Let's agree on who does what."
+  },
+  {
+    "lang1": "Sono in ferie dal dieci al venti agosto.",
+    "lang2": "I'm on holiday from the tenth to the twentieth of August."
+  },
+  {
+    "lang1": "Ho chiesto un aumento, ma non mi hanno ancora risposto.",
+    "lang2": "I asked for a raise, but they haven't got back to me yet."
+  },
+  {
+    "lang1": "Sarebbe meglio se ne parlassimo di persona.",
+    "lang2": "It would be better if we talked about it in person."
+  },
+  {
+    "lang1": "Il gioco uscirà su Steam l'anno prossimo.",
+    "lang2": "The game is coming out on Steam next year."
+  },
+  {
+    "lang1": "Abbiamo corretto quasi tutti i bug prima del lancio.",
+    "lang2": "We fixed almost all the bugs before the launch."
+  },
+  {
+    "lang1": "Ho passato tutta la giornata davanti al computer.",
+    "lang2": "I spent the whole day in front of the computer."
+  },
+  {
+    "lang1": "Che lavoro fai, se posso chiedere?",
+    "lang2": "What do you do for a living, if you don't mind me asking?"
+  },
+  {
+    "lang1": "Lavoro in proprio, quindi gli orari li decido io.",
+    "lang2": "I'm self-employed, so I set my own hours."
+  },
+  {
+    "lang1": "Pronto, parlo con l'ufficio anagrafe?",
+    "lang2": "Hello, is this the registry office?"
+  },
+  {
+    "lang1": "Vorrei fissare un appuntamento con il dottor Rossi.",
+    "lang2": "I'd like to make an appointment with Dr Rossi."
+  },
+  {
+    "lang1": "Mi può richiamare più tardi? Adesso sto guidando.",
+    "lang2": "Could you call me back later? I'm driving right now."
+  },
+  {
+    "lang1": "Qui non c'è campo, ti sento a malapena.",
+    "lang2": "There's no signal here, I can barely hear you."
+  },
+  {
+    "lang1": "Le lascio il mio numero, così mi fa sapere.",
+    "lang2": "I'll leave you my number so you can let me know."
+  },
+  {
+    "lang1": "Che documenti servono per rinnovare la carta d'identità?",
+    "lang2": "Which documents do I need to renew my ID card?"
+  },
+  {
+    "lang1": "Ho la febbre da due giorni e mi fa male la testa.",
+    "lang2": "I've had a fever for two days and my head hurts."
+  },
+  {
+    "lang1": "Il medico mi ha detto di stare a riposo.",
+    "lang2": "The doctor told me to rest."
+  },
+  {
+    "lang1": "Prenda queste compresse due volte al giorno, dopo i pasti.",
+    "lang2": "Take these tablets twice a day, after meals."
+  },
+  {
+    "lang1": "All'ufficio postale c'era una coda infinita.",
+    "lang2": "There was an endless queue at the post office."
+  },
+  {
+    "lang1": "Devo compilare questo modulo in stampatello?",
+    "lang2": "Do I have to fill in this form in block capitals?"
+  },
+  {
+    "lang1": "Ho perso il portafoglio: dove posso fare la denuncia?",
+    "lang2": "I've lost my wallet: where can I report it?"
+  },
+  {
+    "lang1": "Mi scusi, ho sbagliato numero.",
+    "lang2": "Sorry, I've got the wrong number."
+  },
+  {
+    "lang1": "Resti in linea, le passo un collega.",
+    "lang2": "Please hold, I'll put you through to a colleague."
+  },
+  {
+    "lang1": "La bolletta della luce è aumentata di nuovo.",
+    "lang2": "The electricity bill has gone up again."
+  },
+  {
+    "lang1": "Mi sono slogato la caviglia giocando a calcio.",
+    "lang2": "I sprained my ankle playing football."
+  },
+  {
+    "lang1": "Devo andare dal dentista, mi fa male un dente.",
+    "lang2": "I need to go to the dentist, one of my teeth hurts."
+  },
+  {
+    "lang1": "La segreteria è aperta solo il martedì e il giovedì.",
+    "lang2": "The office is only open on Tuesdays and Thursdays."
+  },
+  {
+    "lang1": "Ti scrivo quando esco dall'ufficio.",
+    "lang2": "I'll text you when I leave the office."
+  },
+  {
+    "lang1": "Ho provato a chiamarti, ma era sempre occupato.",
+    "lang2": "I tried to call you, but the line was always busy."
+  },
+  {
+    "lang1": "A che ora parte il prossimo treno per Milano?",
+    "lang2": "What time does the next train to Milan leave?"
+  },
+  {
+    "lang1": "Il treno ha venti minuti di ritardo.",
+    "lang2": "The train is running twenty minutes late."
+  },
+  {
+    "lang1": "Un biglietto di andata e ritorno per Firenze, per favore.",
+    "lang2": "A return ticket to Florence, please."
+  },
+  {
+    "lang1": "Ricordati di convalidare il biglietto prima di salire.",
+    "lang2": "Remember to validate your ticket before you get on."
+  },
+  {
+    "lang1": "Scusi, sa se questo autobus passa per il centro?",
+    "lang2": "Excuse me, do you know if this bus goes through the centre?"
+  },
+  {
+    "lang1": "Abbiamo perso la coincidenza e siamo rimasti bloccati.",
+    "lang2": "We missed our connection and got stuck."
+  },
+  {
+    "lang1": "Quest'estate vorrei fare il giro della Sicilia.",
+    "lang2": "This summer I'd like to travel around Sicily."
+  },
+  {
+    "lang1": "Hai già fatto il check-in online?",
+    "lang2": "Have you already checked in online?"
+  },
+  {
+    "lang1": "La mia valigia non è arrivata, a chi mi rivolgo?",
+    "lang2": "My suitcase hasn't arrived, who should I speak to?"
+  },
+  {
+    "lang1": "C'è un parcheggio vicino all'albergo?",
+    "lang2": "Is there a car park near the hotel?"
+  },
+  {
+    "lang1": "La camera ha una vista stupenda sul lago.",
+    "lang2": "The room has a stunning view of the lake."
+  },
+  {
+    "lang1": "Entro che ora bisogna lasciare la camera?",
+    "lang2": "What time do we have to check out by?"
+  },
+  {
+    "lang1": "Mi sono perso: come arrivo in piazza del Duomo?",
+    "lang2": "I'm lost: how do I get to the cathedral square?"
+  },
+  {
+    "lang1": "Vada sempre dritto e poi giri alla seconda a destra.",
+    "lang2": "Keep going straight, then take the second right."
+  },
+  {
+    "lang1": "È lontano a piedi o conviene prendere un taxi?",
+    "lang2": "Is it far to walk, or is it better to take a taxi?"
+  },
+  {
+    "lang1": "Lo sciopero dei treni ci ha rovinato i piani.",
+    "lang2": "The train strike ruined our plans."
+  },
+  {
+    "lang1": "Abbiamo noleggiato una macchina per girare la Toscana.",
+    "lang2": "We hired a car to drive around Tuscany."
+  },
+  {
+    "lang1": "Se fossi in te, partirei di mattina presto.",
+    "lang2": "If I were you, I'd set off early in the morning."
+  },
+  {
+    "lang1": "Il volo è stato cancellato per maltempo.",
+    "lang2": "The flight was cancelled because of bad weather."
+  },
+  {
+    "lang1": "Non sono mai stato a Napoli, ma ci andrei volentieri.",
+    "lang2": "I've never been to Naples, but I'd love to go."
+  },
+  {
+    "lang1": "Secondo me hai ragione, ma non esagerare.",
+    "lang2": "I think you're right, but don't overdo it."
+  },
+  {
+    "lang1": "Non sono d'accordo, io la vedo diversamente.",
+    "lang2": "I don't agree, I see it differently."
+  },
+  {
+    "lang1": "Mi dà fastidio quando la gente arriva in ritardo.",
+    "lang2": "It annoys me when people turn up late."
+  },
+  {
+    "lang1": "Sono contento che tu sia venuto.",
+    "lang2": "I'm glad you came."
+  },
+  {
+    "lang1": "Ho paura che non ce la faremo.",
+    "lang2": "I'm afraid we won't make it."
+  },
+  {
+    "lang1": "Mi dispiace molto per quello che è successo.",
+    "lang2": "I'm really sorry about what happened."
+  },
+  {
+    "lang1": "Stasera non me la sento di uscire.",
+    "lang2": "I don't feel up to going out tonight."
+  },
+  {
+    "lang1": "Quando ho visto il risultato, mi sono emozionato.",
+    "lang2": "When I saw the result, I got quite emotional."
+  },
+  {
+    "lang1": "Penso che sia la scelta giusta per te.",
+    "lang2": "I think it's the right choice for you."
+  },
+  {
+    "lang1": "Che figuraccia! Volevo sprofondare.",
+    "lang2": "How embarrassing! I wanted the ground to swallow me up."
+  },
+  {
+    "lang1": "Non ti preoccupare, si sistemerà tutto.",
+    "lang2": "Don't worry, it'll all work out."
+  },
+  {
+    "lang1": "In questi giorni sono un po' giù di morale.",
+    "lang2": "I've been feeling a bit down these days."
+  },
+  {
+    "lang1": "Mi ha fatto davvero piacere sentirti.",
+    "lang2": "It was really nice to hear from you."
+  },
+  {
+    "lang1": "Mi sembra strano che non abbia ancora risposto.",
+    "lang2": "It seems odd that he hasn't replied yet."
+  },
+  {
+    "lang1": "Sinceramente, il film non mi è piaciuto per niente.",
+    "lang2": "Honestly, I didn't like the film at all."
+  },
+  {
+    "lang1": "Sono orgoglioso di quello che abbiamo costruito insieme.",
+    "lang2": "I'm proud of what we've built together."
+  },
+  {
+    "lang1": "Mi fido di te, fai come credi.",
+    "lang2": "I trust you, do whatever you think is best."
+  },
+  {
+    "lang1": "Mi sono arrabbiato, ma poi ci ho riso sopra.",
+    "lang2": "I got angry, but then I laughed it off."
+  },
+  {
+    "lang1": "Dipende da come la prendi.",
+    "lang2": "It depends on how you look at it."
+  },
+  {
+    "lang1": "Sarebbe un peccato rinunciare proprio adesso.",
+    "lang2": "It would be a shame to give up now of all times."
+  },
+  {
+    "lang1": "Ti va di andare al cinema venerdì?",
+    "lang2": "Do you fancy going to the cinema on Friday?"
+  },
+  {
+    "lang1": "Volentieri, ma sabato ho già un impegno.",
+    "lang2": "I'd love to, but I've already got plans on Saturday."
+  },
+  {
+    "lang1": "Passo a prenderti alle otto, va bene?",
+    "lang2": "I'll pick you up at eight, OK?"
+  },
+  {
+    "lang1": "Organizziamo una cena da me la settimana prossima.",
+    "lang2": "Let's have dinner at my place next week."
+  },
+  {
+    "lang1": "Il vino lo porto io, tu pensa al dolce.",
+    "lang2": "I'll bring the wine, you take care of dessert."
+  },
+  {
+    "lang1": "Fammi sapere entro domani se ci sei.",
+    "lang2": "Let me know by tomorrow if you're in."
+  },
+  {
+    "lang1": "Ci siamo conosciuti all'università, tanti anni fa.",
+    "lang2": "We met at university, many years ago."
+  },
+  {
+    "lang1": "È il compleanno di Marco: gli facciamo una sorpresa?",
+    "lang2": "It's Marco's birthday: shall we surprise him?"
+  },
+  {
+    "lang1": "Scusami, ma per stasera devo dare buca.",
+    "lang2": "Sorry, but I have to bail on tonight."
+  },
+  {
+    "lang1": "Non ci sentiamo da secoli, dobbiamo rimediare.",
+    "lang2": "We haven't spoken in ages, we need to fix that."
+  },
+  {
+    "lang1": "Quando mi presenti la tua ragazza?",
+    "lang2": "When are you going to introduce me to your girlfriend?"
+  },
+  {
+    "lang1": "Sei libero domenica pomeriggio per una partita a carte?",
+    "lang2": "Are you free on Sunday afternoon for a game of cards?"
+  },
+  {
+    "lang1": "Facciamo un salto al mercatino di Natale?",
+    "lang2": "Shall we pop over to the Christmas market?"
+  },
+  {
+    "lang1": "Ci troviamo davanti alla stazione, così non ci perdiamo.",
+    "lang2": "Let's meet in front of the station so we don't miss each other."
+  },
+  {
+    "lang1": "Mandami la posizione, arrivo tra un quarto d'ora.",
+    "lang2": "Send me your location, I'll be there in fifteen minutes."
+  },
+  {
+    "lang1": "Alla festa ci siamo divertiti un sacco.",
+    "lang2": "We had a great time at the party."
+  },
+  {
+    "lang1": "Grazie dell'invito, ci sarò sicuramente.",
+    "lang2": "Thanks for the invitation, I'll definitely be there."
+  },
+  {
+    "lang1": "Salutami tanto i tuoi genitori.",
+    "lang2": "Say hello to your parents for me."
+  },
+  {
+    "lang1": "Facciamo una videochiamata, così vedo anche i bambini.",
+    "lang2": "Let's do a video call, so I can see the kids too."
+  },
+  {
+    "lang1": "Mi raccomando, scrivimi quando arrivi.",
+    "lang2": "Make sure you message me when you get there."
+  },
+  {
+    "lang1": "La lavatrice perde acqua, devo chiamare il tecnico.",
+    "lang2": "The washing machine is leaking, I need to call the repairman."
+  },
+  {
+    "lang1": "Il riscaldamento non funziona da ieri sera.",
+    "lang2": "The heating hasn't worked since last night."
+  },
+  {
+    "lang1": "I vicini fanno rumore fino a mezzanotte.",
+    "lang2": "The neighbours make noise until midnight."
+  },
+  {
+    "lang1": "Quanto pagate di affitto, spese comprese?",
+    "lang2": "How much rent do you pay, bills included?"
+  },
+  {
+    "lang1": "Stiamo cercando un appartamento con due camere da letto.",
+    "lang2": "We're looking for a flat with two bedrooms."
+  },
+  {
+    "lang1": "Tocca a te portare fuori la spazzatura.",
+    "lang2": "It's your turn to take the rubbish out."
+  },
+  {
+    "lang1": "Ho passato il sabato a fare le pulizie.",
+    "lang2": "I spent Saturday cleaning the house."
+  },
+  {
+    "lang1": "Si è bruciata la lampadina del bagno.",
+    "lang2": "The bathroom light bulb has gone."
+  },
+  {
+    "lang1": "Mi sono chiuso fuori di casa con le chiavi dentro.",
+    "lang2": "I've locked myself out with the keys inside."
+  },
+  {
+    "lang1": "Puoi innaffiare le piante mentre sono via?",
+    "lang2": "Can you water the plants while I'm away?"
+  },
+  {
+    "lang1": "Il padrone di casa vuole aumentare l'affitto.",
+    "lang2": "The landlord wants to put the rent up."
+  },
+  {
+    "lang1": "Abbiamo traslocato a ottobre, ci sono ancora scatoloni ovunque.",
+    "lang2": "We moved in October, there are still boxes everywhere."
+  },
+  {
+    "lang1": "Chiudi la finestra, c'è corrente.",
+    "lang2": "Close the window, there's a draught."
+  },
+  {
+    "lang1": "Il wifi va a scatti, riavvia il router.",
+    "lang2": "The wifi keeps cutting out, restart the router."
+  },
+  {
+    "lang1": "Qui la raccolta differenziata è molto rigida.",
+    "lang2": "The recycling rules here are very strict."
+  },
+  {
+    "lang1": "Devo montare questo armadio, ma mancano due viti.",
+    "lang2": "I have to put this wardrobe together, but two screws are missing."
+  },
+  {
+    "lang1": "La cucina è piccola, ma molto luminosa.",
+    "lang2": "The kitchen is small, but very bright."
+  },
+  {
+    "lang1": "Hai visto il telecomando? Non lo trovo da nessuna parte.",
+    "lang2": "Have you seen the remote? I can't find it anywhere."
+  },
+  {
+    "lang1": "Se non ci sei, lascio il pacco alla vicina.",
+    "lang2": "If you're not in, I'll leave the parcel with the neighbour."
+  },
+  {
+    "lang1": "Dobbiamo ridipingere le pareti prima di andarcene.",
+    "lang2": "We need to repaint the walls before we move out."
+  },
+  {
+    "lang1": "In bocca al lupo per l'esame! – Crepi!",
+    "lang2": "Good luck with the exam! – Thanks!"
+  },
+  {
+    "lang1": "Non è il caso di farne un dramma.",
+    "lang2": "There's no need to make a drama out of it."
+  },
+  {
+    "lang1": "Lascia perdere, non ne vale la pena.",
+    "lang2": "Forget it, it's not worth it."
+  },
+  {
+    "lang1": "Oggi ho un sacco di cose da fare.",
+    "lang2": "I've got loads of things to do today."
+  },
+  {
+    "lang1": "Finalmente sei arrivato! Beh, meglio tardi che mai.",
+    "lang2": "You're finally here! Well, better late than never."
+  },
+  {
+    "lang1": "Mi è venuto in mente all'improvviso.",
+    "lang2": "It suddenly came to me."
+  },
+  {
+    "lang1": "Non vedo l'ora di staccare la spina per qualche giorno.",
+    "lang2": "I can't wait to switch off for a few days."
+  },
+  {
+    "lang1": "Ha fatto il passo più lungo della gamba.",
+    "lang2": "He bit off more than he could chew."
+  },
+  {
+    "lang1": "Stai tranquillo, ci penso io.",
+    "lang2": "Don't worry, I'll take care of it."
+  },
+  {
+    "lang1": "Acqua in bocca, è una sorpresa!",
+    "lang2": "Keep it to yourself, it's a surprise!"
+  },
+  {
+    "lang1": "Quella macchina costa un occhio della testa.",
+    "lang2": "That car costs an arm and a leg."
+  },
+  {
+    "lang1": "Oggi non mi va per niente di lavorare.",
+    "lang2": "I really don't feel like working today."
+  },
+  {
+    "lang1": "Ma dai, non ci credo!",
+    "lang2": "No way, I don't believe it!"
+  },
+  {
+    "lang1": "Boh, non ne ho la minima idea.",
+    "lang2": "Dunno, I haven't got the faintest idea."
+  },
+  {
+    "lang1": "Così ho preso due piccioni con una fava.",
+    "lang2": "That way I killed two birds with one stone."
+  },
+  {
+    "lang1": "Ormai è fatta, inutile piangere sul latte versato.",
+    "lang2": "It's done now, no use crying over spilt milk."
+  },
+  {
+    "lang1": "Quel ragazzo mi sta proprio simpatico.",
+    "lang2": "I really like that guy."
+  },
+  {
+    "lang1": "Non mi rompere, sono già di cattivo umore.",
+    "lang2": "Don't bug me, I'm already in a bad mood."
+  },
+  {
+    "lang1": "Ci vuole pazienza: Roma non è stata costruita in un giorno.",
+    "lang2": "It takes patience: Rome wasn't built in a day."
+  },
+  {
+    "lang1": "Dai, sbrigati, siamo già in ritardo!",
+    "lang2": "Come on, hurry up, we're already late!"
+  }
+]
