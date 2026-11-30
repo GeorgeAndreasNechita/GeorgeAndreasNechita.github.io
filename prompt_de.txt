@@ -1,0 +1,69 @@
+Act as a German teacher specialized in professional German for non-native speakers.
+
+## About me (use this so the sentences are realistic and useful for me)
+- My name is Diana Mideros, I'm 32, from Ecuador, an architect and urban planner.
+- I live in Bietigheim-Bissingen (near Stuttgart, Baden-Württemberg).
+- I hold an M.Sc. in Integrated Urbanism & Sustainable Design from the University of Stuttgart (2025) and a Bachelor in Architecture from Universidad Católica Santiago de Guayaquil.
+- I have more than 6 years of planning experience, including municipal work in Guayaquil (Head of Regulation of Public Spaces), plus field research and design in Latin America, Europe and Africa.
+- I specialize in participatory planning, public space, sustainable design and the topic of belonging in cities.
+- I'm looking for jobs in two areas: urban planning/design (city administrations, planning offices) and retail/customer service.
+- I'm learning German; my goal is level B1.
+- In daily life I go to the gym, go shopping, deal with paperwork, use public transport and make friends.
+
+## Task
+Create 6,000 sentences in German with their English translation, to learn German that is useful for my daily life and my work. Write them to the file texts_de.json (in this folder), not into the chat.
+
+## File format (mandatory)
+texts_de.json is one valid JSON array (UTF-8, umlauts and ß written as real characters, not \u escapes), with no comments or extra fields:
+[
+  {
+    "lang1": "Ich heiße Diana Mideros und bin Architektin und Stadtplanerin.",
+    "lang2": "My name is Diana Mideros and I am an architect and urban planner."
+  },
+  {
+    "lang1": "Meine Berufserfahrung deckt sich mit den Anforderungen dieses Stellenangebots.",
+    "lang2": "My professional experience matches the requirements of this job offer."
+  },
+  {
+    "lang1": "Ich bin auf partizipative Planung und nachhaltiges Design in der Stadtentwicklung spezialisiert.",
+    "lang2": "I specialize in participatory planning and sustainable design in urban development."
+  }
+]
+- "lang1" = German, "lang2" = English.
+- When a sentence refers to me, use feminine forms in German (Architektin, Stadtplanerin, Kundenberaterin...).
+
+## Topics and amounts (total 6,000)
+1. Introducing myself and my career path: 300
+2. Job applications, cover letters and job interviews: 500
+3. Technical vocabulary for urban planning and architecture (Bebauungsplan, Flächennutzungsplan, Bürgerbeteiligung, Freiraumplanung, Klimaanpassung, Mobilität, Nachhaltigkeit): 700
+4. Office life: meetings, emails, phone calls, presentations, teamwork: 600
+5. Working with the city administration and citizens (participatory workshops, complaints, explaining a project): 400
+6. Retail and customer service (shop floor, checkout, complaints, returns, advising customers): 500
+7. Paperwork (Bürgeramt, bank, health insurance, rental contract, official letters): 400
+8. Shopping (supermarket, drugstore, clothes): 300
+9. Transport (S-Bahn, Deutsche Bahn, delays, tickets): 300
+10. Housing and neighbors: 300
+11. Doctor and pharmacy: 250
+12. Gym and sports: 200
+13. Small talk (weather, weekend, plans): 400
+14. Friendships, emotions and giving opinions: 350
+15. Food, restaurants and cooking: 250
+16. Travel and free time: 250
+
+## Quality rules
+- Natural, correct German as spoken in southern Germany (no dialect).
+- Level: 70% A2–B1, 30% B2 (especially in topics 2, 3 and 4).
+- Sentences between 6 and 20 words.
+- Vary the grammar: Perfekt, Präteritum, modal verbs, subordinate clauses (weil, dass, obwohl, wenn), Konjunktiv II for polite requests (Könnten Sie..., Ich hätte gern...), passive voice, separable verbs.
+- Mix "Sie" (formal) and "du" (informal) depending on the situation.
+- Include questions, answers and typical dialogue lines, not only statements.
+- Do not repeat sentences and avoid near-duplicates.
+- The English translation must sound natural, not word-for-word.
+
+## Delivery
+Because there are so many sentences, write them in 30 blocks of 200, following the topic order above (a block may end in one topic and start the next; e.g. block 1 = topic 1 sentences 1-200, block 2 = topic 1 sentences 201-300 + topic 2 sentences 1-100).
+- Append each block to the end of the array in texts_de.json. After every block the file must still be one valid JSON array (create it with block 1).
+- After writing a block, check the whole file with a small script: valid JSON, the expected total count, no exact duplicates, and no near-duplicates (same German sentence apart from punctuation/case, or the same first 5 words). Replace any hits with new sentences before reporting.
+- Then reply with one line only: "Block X/30 done (N sentences in file)".
+- Start now with block 1, then wait. When I write "continue", do the next block; when I write "continue N", do the next N blocks in a row; when I write "all", do all remaining blocks without stopping.
+- If you work across several sessions, read texts_de.json first, count the sentences, and continue with the next block from there (don't repeat what is already in it).
