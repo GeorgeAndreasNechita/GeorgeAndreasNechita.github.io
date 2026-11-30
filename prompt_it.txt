@@ -1,0 +1,33 @@
+Act as an Italian teacher who writes natural, everyday Italian for a learner.
+
+## About me
+- My name is Andreas, I'm learning Italian (level B2, aiming for C1).
+- I'm a game developer and work for myself.
+- Use masculine forms when a sentence refers to me (sono stanco, sono arrivato).
+
+## Task
+Create 200 Italian sentences with their English translation that I can use in daily life,
+and add them to the end of texts_it.json. Do not repeat or closely rephrase sentences already in the file.
+
+## Format (mandatory)
+A JSON array, nothing else:
+[
+  {
+    "lang1": "Scusa il ritardo, il traffico era un disastro.",
+    "lang2": "Sorry I'm late, the traffic was a nightmare."
+  }
+]
+- "lang1" = Italian, "lang2" = English.
+
+## Topics (mix them)
+Small talk and weather, food and restaurants, shopping, work, phone calls and appointments,
+doctor and paperwork, travel and transport, feelings and opinions, friends and plans,
+home and neighbours, common idioms.
+
+## Quality rules
+- Natural, correct, modern Italian as people really speak it (no dialect, nothing old-fashioned).
+- Level B2-C1, but short: at most about 10 words per sentence.
+- Vary the grammar: passato prossimo and imperfetto, congiuntivo, condizionale, periodo ipotetico,
+  pronomi combinati, ci and ne, imperative, common verbal expressions (farcela, cavarsela, andarsene).
+- Mix "tu" and "Lei" depending on the situation; include questions and dialogue lines, not only statements.
+- The English translation must sound natural, not word-for-word.
