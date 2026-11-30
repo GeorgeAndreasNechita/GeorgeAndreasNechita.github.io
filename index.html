@@ -45,6 +45,13 @@
         gap: 8px;
         z-index: 10;
         justify-content: flex-end;
+        flex-wrap: wrap;
+      }
+
+      #course-toggle {
+        margin-right: auto;
+        border-color: var(--accent-color);
+        color: var(--accent-color);
       }
 
       .top-btn {
@@ -251,10 +258,11 @@
   </head>
   <body>
     <div class="top-controls">
-      <button id="lang1-toggle" onclick="cycleLang1()" class="top-btn">DE: --</button>
+      <button id="course-toggle" onclick="switchCourse()" class="top-btn">--</button>
+      <button id="lang1-toggle" onclick="cycleLang1()" class="top-btn">--</button>
       <button id="lang2-toggle" onclick="cycleLang2()" class="top-btn">EN: --</button>
       <button onclick="changeIndex()" class="top-btn">Change Index</button>
-      <button onclick="pickVoice('de')" class="top-btn">DE Voice</button>
+      <button id="lang1-voice" onclick="pickVoice(course().short)" class="top-btn">Voice</button>
       <button onclick="pickVoice('en')" class="top-btn">EN Voice</button>
     </div>
 
@@ -286,11 +294,42 @@
     </div>
 
     <script>
-      let texts = [];
-      let settings = {
-        lang1Repeat: parseInt(localStorage.getItem("lang1Repeat") || "1"),
-        lang2Repeat: parseInt(localStorage.getItem("lang2Repeat") || "1"),
+      // Two courses share this page: German -> English (texts_de.json) and
+      // Italian -> English (texts_it.json). Each course keeps its own
+      // position, repeat settings and voice in localStorage. The German
+      // course keeps the original storage keys so existing progress stays.
+      const COURSES = {
+        de: { short: "de", lang: "de-DE", flag: "🇩🇪", name: "German", file: "texts_de.json", suffix: "" },
+        it: { short: "it", lang: "it-IT", flag: "🇮🇹", name: "Italian", file: "texts_it.json", suffix: "_it" },
       };
+      const TEXTS_BASE = "https://raw.githubusercontent.com/GeorgeAndreasNechita/GeorgeAndreasNechita.github.io/refs/heads/main/";
+
+      // ?course=it or ?course=de in the URL picks (and remembers) a course,
+      // so each learner can bookmark their own link.
+      const urlCourse = new URLSearchParams(location.search).get("course");
+      if (COURSES[urlCourse]) localStorage.setItem("course", urlCourse);
+      let courseId = COURSES[localStorage.getItem("course")] ? localStorage.getItem("course") : "de";
+
+      function course() { return COURSES[courseId]; }
+      function key(name) { return name + course().suffix; }
+
+      let texts = [];
+      let settings = {};
+      function loadSettings() {
+        settings = {
+          lang1Repeat: parseInt(localStorage.getItem(key("lang1Repeat")) || "1"),
+          lang2Repeat: parseInt(localStorage.getItem(key("lang2Repeat")) || "1"),
+        };
+      }
+      loadSettings();
+
+      function switchCourse() {
+        courseId = courseId === "de" ? "it" : "de";
+        localStorage.setItem("course", courseId);
+        window.speechSynthesis.cancel();
+        loadSettings();
+        loadTexts();
+      }
 
       const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
 
@@ -384,16 +423,26 @@
       }
 
       async function loadTexts() {
+        const loadingId = courseId;
+        texts = [];
+        updateButtonsUI();
+        document.getElementById("content-container").innerHTML = "Loading...";
+        document.getElementById("repeat-btn-el").style.display = "none";
+        document.getElementById("counter-display").innerHTML = "";
+        document.querySelector(".next-btn").disabled = true;
         try {
-          const url = "https://raw.githubusercontent.com/GeorgeAndreasNechita/GeorgeAndreasNechita.github.io/refs/heads/main/texts_de.json";
+          const url = TEXTS_BASE + course().file;
           const cacheBuster = `?t=${Date.now()}`;
           const res = await fetch(url + cacheBuster);
           if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
-          texts = await res.json();
-          updateButtonsUI();
+          const body = (await res.text()).trim();
+          if (loadingId !== courseId) return; // switched course while loading
+          texts = body ? JSON.parse(body) : [];
           renderData();
         } catch (e) {
+          if (loadingId !== courseId) return;
           console.error("Error loading JSON:", e);
+          document.getElementById("content-container").innerHTML = `Could not load ${course().file}`;
         }
       }
 
@@ -410,15 +459,21 @@
       }
 
       function save() {
-        localStorage.setItem("lang1Repeat", settings.lang1Repeat);
-        localStorage.setItem("lang2Repeat", settings.lang2Repeat);
+        localStorage.setItem(key("lang1Repeat"), settings.lang1Repeat);
+        localStorage.setItem(key("lang2Repeat"), settings.lang2Repeat);
       }
 
       function updateButtonsUI() {
+        const c = course();
+        const tag = c.short.toUpperCase();
+        document.title = `${c.name} Trainer`;
+        document.getElementById("course-toggle").innerHTML = `${c.flag} ${c.name}`;
+        document.getElementById("lang1-voice").innerHTML = `${tag} Voice`;
+
         const lang1Btn = document.getElementById("lang1-toggle");
         const lang2Btn = document.getElementById("lang2-toggle");
 
-        lang1Btn.innerHTML = `🇩🇪 DE: ${settings.lang1Repeat === 0 ? "OFF" : settings.lang1Repeat + "x"}`;
+        lang1Btn.innerHTML = `${c.flag} ${tag}: ${settings.lang1Repeat === 0 ? "OFF" : settings.lang1Repeat + "x"}`;
         lang1Btn.className = "top-btn " + (settings.lang1Repeat === 0 ? "state-off" : "state-" + settings.lang1Repeat + "x");
 
         lang2Btn.innerHTML = `🇬🇧 EN: ${settings.lang2Repeat === 0 ? "OFF" : "1x"}`;
@@ -445,10 +500,10 @@
 
         const queue = [];
         for (let i = 0; i < settings.lang1Repeat; i++) {
-          queue.push({ text: item.lang1, lang: "de-DE" });
+          queue.push({ text: lang1Of(item), lang: course().lang });
         }
         for (let i = 0; i < settings.lang2Repeat; i++) {
-          queue.push({ text: item.lang2, lang: "en-US" });
+          queue.push({ text: lang2Of(item), lang: "en-US" });
         }
 
         playQueue(queue, 0);
@@ -473,13 +528,30 @@
       }
 
       function getCurrentIndex() {
-        return parseInt(localStorage.getItem("vocabulary_index") || "0");
+        return parseInt(localStorage.getItem(key("vocabulary_index")) || "0");
+      }
+
+      function setCurrentIndex(i) {
+        localStorage.setItem(key("vocabulary_index"), i);
+      }
+
+      // Entries use lang1/lang2, or the older de/it + en keys.
+      function lang1Of(item) {
+        return item.lang1 !== undefined ? item.lang1 : (item[course().short] !== undefined ? item[course().short] : (item.de !== undefined ? item.de : item.it));
+      }
+      function lang2Of(item) {
+        return item.lang2 !== undefined ? item.lang2 : item.en;
       }
 
       function renderData() {
         const idx = getCurrentIndex();
         const container = document.getElementById("content-container");
         const nextBtn = document.querySelector(".next-btn");
+        if (!texts.length) {
+          container.innerHTML = `No ${course().name} texts yet (${course().file} is empty).`;
+          nextBtn.disabled = true;
+          return;
+        }
         if (idx >= texts.length) {
           container.innerHTML = "End!";
           nextBtn.disabled = true;
@@ -487,8 +559,8 @@
         }
 
         const item = texts[idx];
-        const lang1Text = item.lang1 !== undefined ? item.lang1 : (item.de !== undefined ? item.de : item.it);
-        const lang2Text = item.lang2 !== undefined ? item.lang2 : (item.en !== undefined ? item.en : item.it);
+        const lang1Text = lang1Of(item);
+        const lang2Text = lang2Of(item);
 
         container.innerHTML = `<div class="tr-lang1">${lang1Text}</div><div class="tr-lang2">${lang2Text}</div>`;
         document.getElementById("repeat-btn-el").style.display = "inline-block";
@@ -498,7 +570,7 @@
       }
 
       function incrementIndex() {
-        localStorage.setItem("vocabulary_index", getCurrentIndex() + 1);
+        setCurrentIndex(getCurrentIndex() + 1);
         renderData();
       }
 
@@ -508,7 +580,7 @@
       // Mac + Safari remote inspector.
       function showVoices() {
         const voices = window.speechSynthesis.getVoices();
-        const relevant = voices.filter(v => v.lang.startsWith("de") || v.lang.startsWith("en"));
+        const relevant = voices.filter(v => v.lang.startsWith(course().short) || v.lang.startsWith("en"));
 
         if (!relevant.length) {
           alert("No voices reported yet (list may still be loading). Try again in a second, or reload the page.");
@@ -520,7 +592,7 @@
           return `${v.name} | ${v.lang} | ${v.voiceURI}${picked}`;
         });
 
-        alert(`Found ${relevant.length} DE/EN voice(s):\n\n` + lines.join("\n\n"));
+        alert(`Found ${relevant.length} ${course().short.toUpperCase()}/EN voice(s):\n\n` + lines.join("\n\n"));
       }
 
       function changeIndex() {
@@ -528,7 +600,7 @@
         if (val !== null) {
           const newIdx = parseInt(val) - 1;
           if (!isNaN(newIdx) && newIdx >= 0 && newIdx < texts.length) {
-            localStorage.setItem("vocabulary_index", newIdx);
+            setCurrentIndex(newIdx);
             renderData();
           } else {
             alert("Invalid index!");
