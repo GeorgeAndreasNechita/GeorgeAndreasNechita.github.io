@@ -82,11 +82,6 @@
         transform: scale(0.93);
         transition-duration: 0.08s;
       }
-      @media (hover: hover) {
-        .top-btn:hover {
-          box-shadow: 0 0 14px rgba(187, 134, 252, 0.25);
-        }
-      }
       @keyframes drop-in {
         from {
           opacity: 0;
@@ -125,52 +120,12 @@
       /* Main Area */
       #display-area {
         position: relative;
-        isolation: isolate;
-        overflow: hidden;
         height: 50vh;
         display: flex;
         flex-direction: column;
         justify-content: center;
         align-items: center;
         text-align: center;
-      }
-
-      /* Two soft lights drift behind the sentence and brighten while a
-         voice is speaking. Only transform and opacity move, so they cost
-         nothing to animate. */
-      #display-area::before,
-      #display-area::after {
-        content: "";
-        position: absolute;
-        z-index: -1;
-        width: 90vmax;
-        height: 90vmax;
-        border-radius: 50%;
-        pointer-events: none;
-        opacity: 0.5;
-        transition: opacity 0.8s ease;
-      }
-      #display-area::before {
-        left: -45vmax;
-        top: -50vmax;
-        background: radial-gradient(closest-side, rgba(187, 134, 252, 0.24), transparent);
-        animation: drift-a 19s ease-in-out infinite alternate;
-      }
-      #display-area::after {
-        right: -50vmax;
-        bottom: -55vmax;
-        background: radial-gradient(closest-side, rgba(238, 130, 238, 0.16), transparent);
-        animation: drift-b 23s ease-in-out infinite alternate;
-      }
-      body.speaking #display-area::before,
-      body.speaking #display-area::after {
-        opacity: 1;
-      }
-      @keyframes drift-a {
-        to { transform: translate(18vmax, 10vmax) scale(1.15); }
-      }
-      @keyframes drift-b {
-        to { transform: translate(-16vmax, -8vmax) scale(1.2); }
       }
 
       #content-container {
@@ -181,7 +136,6 @@
         font-size: 1.15rem;
         font-weight: 600;
         margin-bottom: 8px;
-        transition: text-shadow 0.4s ease;
       }
       .tr-lang2 {
         font-size: 1.15rem;
@@ -195,7 +149,7 @@
          translation settles in under it. */
       .w {
         display: inline-block;
-        transition: color 0.16s ease, opacity 0.25s ease, transform 0.2s var(--spring), text-shadow 0.2s ease;
+        transition: color 0.16s ease, opacity 0.25s ease, transform 0.2s var(--spring);
       }
       .tr-lang1 .w {
         animation: word-in 0.5s var(--ease-out) backwards;
@@ -214,11 +168,9 @@
         }
       }
 
-      /* The line being read glows; where the voice reports its position,
-         the words light up one by one as they are spoken. */
-      .tr-lang1.speaking {
-        text-shadow: 0 0 18px rgba(238, 130, 238, 0.5);
-      }
+      /* Where the voice reports its position, the word being spoken turns
+         white and the ones still to come are dimmed. No glow anywhere in
+         this half: it distracts from reading. */
       .tr-lang2.speaking {
         opacity: 1;
       }
@@ -232,7 +184,6 @@
         opacity: 1;
         color: #fff;
         transform: translateY(-2px) scale(1.06);
-        text-shadow: 0 0 14px rgba(238, 130, 238, 0.9);
       }
 
       /* The sentence that leaves: a copy that floats up and fades */
@@ -247,7 +198,7 @@
         animation: none;
       }
 
-      /* Loading: two shimmering lines where the sentence will be */
+      /* Loading: two softly pulsing lines where the sentence will be */
       .skeleton span {
         display: block;
         width: 62vw;
@@ -255,18 +206,16 @@
         height: 15px;
         margin: 12px auto;
         border-radius: 8px;
-        background: linear-gradient(90deg, #1f1f1f 25%, #33284a 50%, #1f1f1f 75%);
-        background-size: 200% 100%;
-        animation: shimmer 1.3s linear infinite;
+        background: #2a2533;
+        animation: breathe 0.9s ease-in-out infinite alternate;
       }
       .skeleton span + span {
         width: 44vw;
         max-width: 300px;
         animation-delay: 0.15s;
       }
-      @keyframes shimmer {
-        from { background-position: 100% 0; }
-        to { background-position: -100% 0; }
+      @keyframes breathe {
+        to { opacity: 0.45; }
       }
 
       .end-title {
@@ -313,7 +262,7 @@
         font-family: inherit;
         font-weight: bold;
         font-size: 1.1rem;
-        transition: transform 0.35s var(--spring), background 0.3s, box-shadow 0.5s;
+        transition: transform 0.35s var(--spring), background 0.3s;
         touch-action: manipulation;
       }
 
@@ -321,10 +270,6 @@
         transform: scale(0.92);
         background: rgba(187, 134, 252, 0.2);
         transition-duration: 0.08s;
-      }
-      body.speaking .repeat-btn {
-        background: rgba(187, 134, 252, 0.1);
-        box-shadow: 0 0 26px rgba(187, 134, 252, 0.22), inset 0 0 20px rgba(187, 134, 252, 0.08);
       }
       .repeat-icon {
         display: inline-block;
@@ -362,8 +307,7 @@
         to { transform: scaleY(1); }
       }
 
-      /* The line between the halves is the progress through the course;
-         a light runs along it at every new sentence. */
+      /* The line between the halves is the progress through the course. */
       #progress {
         position: absolute;
         left: 0;
@@ -376,18 +320,9 @@
       #progress-fill {
         position: absolute;
         inset: 0;
-        background: linear-gradient(90deg, #6d3fc4, #bb86fc 85%, #f6e3ff);
+        background: linear-gradient(90deg, #6d3fc4, #bb86fc);
         transform: translateX(-100%);
         transition: transform 0.7s var(--ease-out);
-      }
-      #progress-pulse {
-        position: absolute;
-        top: 0;
-        left: 0;
-        width: 35%;
-        height: 100%;
-        background: linear-gradient(90deg, transparent, #f6e3ff, transparent);
-        opacity: 0;
       }
 
       #button-area {
@@ -602,9 +537,11 @@
         background: rgba(207, 102, 121, 0.12);
       }
 
-      /* People who ask their device for less motion get the plain page */
+      /* People who ask their device for less motion get the plain page.
+         The sound bars (the only <i> elements) keep moving: they are how
+         the page shows that a voice is speaking. */
       @media (prefers-reduced-motion: reduce) {
-        *,
+        *:not(i),
         *::before,
         *::after {
           animation-duration: 0.01ms !important;
@@ -637,7 +574,7 @@
         <span>Repeat <span class="repeat-icon">↻</span></span>
         <span class="eq"><i></i><i></i><i></i><i></i></span>
       </button>
-      <div id="progress"><div id="progress-fill"></div><div id="progress-pulse"></div></div>
+      <div id="progress"><div id="progress-fill"></div></div>
     </div>
 
     <div id="button-area">
@@ -774,22 +711,14 @@
         shownCount = n;
       }
 
-      // The line between the halves: how far through the course (0..1),
-      // with a light running along it at every new sentence.
-      function setProgress(part, pulse) {
+      // The line between the halves: how far through the course (0..1).
+      function setProgress(part) {
         document.getElementById("progress-fill").style.transform = `translateX(${(part - 1) * 100}%)`;
-        if (pulse) {
-          play(document.getElementById("progress-pulse"),
-            [{ transform: "translateX(-100%)", opacity: 0 },
-             { opacity: 1, offset: 0.25 },
-             { transform: "translateX(290%)", opacity: 0 }],
-            { duration: 800, easing: "cubic-bezier(0.3, 0.6, 0.3, 1)" });
-        }
       }
 
       // Which line a voice is reading: 0 = silence, 1 = the sentence,
-      // 2 = its translation. The line glows, the sound bars in the Repeat
-      // button dance and the lights behind the text brighten.
+      // 2 = its translation. The sound bars in the Repeat button dance
+      // and the translation turns to full brightness while it is read.
       function setSpeaking(line) {
         document.body.classList.toggle("speaking", !!line);
         document.querySelectorAll("#content-container .tr-lang1, #content-container .tr-lang2").forEach((el) => {
@@ -1203,7 +1132,7 @@
             false
           );
           setCounter(texts.length ? texts.length : null, texts.length);
-          setProgress(texts.length ? 1 : 0, false);
+          setProgress(texts.length ? 1 : 0);
           nextBtn.disabled = true;
           if (texts.length) confetti();
           return;
@@ -1215,19 +1144,17 @@
           true
         );
         setCounter(idx + 1, texts.length);
-        setProgress((idx + 1) / texts.length, true);
+        setProgress((idx + 1) / texts.length);
         nextBtn.disabled = false;
         speakCurrent();
       }
 
-      // Touch feedback: rings of light on the two big buttons, a kick on
-      // the NEXT label, a turn of the Repeat arrow, a bounce on the small
+      // Touch feedback: a ring of light on NEXT, a kick on its label, a turn of the Repeat arrow, a bounce on the small
       // buttons (the course button flips over to its other side).
       {
         const nextBtn = document.querySelector(".next-btn");
         const repeatBtn = document.getElementById("repeat-btn-el");
         addRipple(nextBtn);
-        addRipple(repeatBtn);
         nextBtn.addEventListener("click", () => {
           play(nextBtn.querySelector(".next-label"),
             [{ transform: "none" },
