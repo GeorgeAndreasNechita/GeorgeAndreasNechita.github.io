@@ -18,6 +18,10 @@
         --color-1x: #4caf50;
         --color-2x: #ffb74d;
         --color-3x: #bb86fc;
+
+        /* Motion: one spring (a small overshoot) and one soft ease-out */
+        --spring: cubic-bezier(0.2, 1.3, 0.35, 1);
+        --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
       }
 
       * {
@@ -67,6 +71,27 @@
         display: flex;
         align-items: center;
         gap: 5px;
+        animation: drop-in 0.5s var(--spring) backwards;
+      }
+      .top-btn:nth-child(2) { animation-delay: 45ms; }
+      .top-btn:nth-child(3) { animation-delay: 90ms; }
+      .top-btn:nth-child(4) { animation-delay: 135ms; }
+      .top-btn:nth-child(5) { animation-delay: 180ms; }
+      .top-btn:nth-child(6) { animation-delay: 225ms; }
+      .top-btn:active {
+        transform: scale(0.93);
+        transition-duration: 0.08s;
+      }
+      @media (hover: hover) {
+        .top-btn:hover {
+          box-shadow: 0 0 14px rgba(187, 134, 252, 0.25);
+        }
+      }
+      @keyframes drop-in {
+        from {
+          opacity: 0;
+          transform: translateY(-14px) scale(0.9);
+        }
       }
 
       /* Dynamic classes for repetitions */
@@ -99,14 +124,55 @@
 
       /* Main Area */
       #display-area {
+        position: relative;
+        isolation: isolate;
+        overflow: hidden;
         height: 50vh;
         display: flex;
         flex-direction: column;
         justify-content: center;
         align-items: center;
         text-align: center;
-        border-bottom: 2px solid #333;
       }
+
+      /* Two soft lights drift behind the sentence and brighten while a
+         voice is speaking. Only transform and opacity move, so they cost
+         nothing to animate. */
+      #display-area::before,
+      #display-area::after {
+        content: "";
+        position: absolute;
+        z-index: -1;
+        width: 90vmax;
+        height: 90vmax;
+        border-radius: 50%;
+        pointer-events: none;
+        opacity: 0.5;
+        transition: opacity 0.8s ease;
+      }
+      #display-area::before {
+        left: -45vmax;
+        top: -50vmax;
+        background: radial-gradient(closest-side, rgba(187, 134, 252, 0.24), transparent);
+        animation: drift-a 19s ease-in-out infinite alternate;
+      }
+      #display-area::after {
+        right: -50vmax;
+        bottom: -55vmax;
+        background: radial-gradient(closest-side, rgba(238, 130, 238, 0.16), transparent);
+        animation: drift-b 23s ease-in-out infinite alternate;
+      }
+      body.speaking #display-area::before,
+      body.speaking #display-area::after {
+        opacity: 1;
+      }
+      @keyframes drift-a {
+        to { transform: translate(18vmax, 10vmax) scale(1.15); }
+      }
+      @keyframes drift-b {
+        to { transform: translate(-16vmax, -8vmax) scale(1.2); }
+      }
+
       #content-container {
         margin: 12vh 10px 0;
       }
@@ -115,15 +181,127 @@
         font-size: 1.15rem;
         font-weight: 600;
         margin-bottom: 8px;
+        transition: text-shadow 0.4s ease;
       }
       .tr-lang2 {
         font-size: 1.15rem;
         opacity: 0.7;
         margin-bottom: 25px;
+        transition: opacity 0.4s ease;
+        animation: line-in 0.55s var(--ease-out) 0.28s backwards;
+      }
+
+      /* A new sentence: its words rise in one after the other, the
+         translation settles in under it. */
+      .w {
+        display: inline-block;
+        transition: color 0.16s ease, opacity 0.25s ease, transform 0.2s var(--spring), text-shadow 0.2s ease;
+      }
+      .tr-lang1 .w {
+        animation: word-in 0.5s var(--ease-out) backwards;
+      }
+      @keyframes word-in {
+        from {
+          opacity: 0;
+          transform: translateY(0.6em) scale(0.94);
+          filter: blur(3px);
+        }
+      }
+      @keyframes line-in {
+        from {
+          opacity: 0;
+          transform: translateY(0.5em);
+        }
+      }
+
+      /* The line being read glows; where the voice reports its position,
+         the words light up one by one as they are spoken. */
+      .tr-lang1.speaking {
+        text-shadow: 0 0 18px rgba(238, 130, 238, 0.5);
+      }
+      .tr-lang2.speaking {
+        opacity: 1;
+      }
+      .karaoke .w {
+        opacity: 0.5;
+      }
+      .karaoke .w.done {
+        opacity: 1;
+      }
+      .karaoke .w.now {
+        opacity: 1;
+        color: #fff;
+        transform: translateY(-2px) scale(1.06);
+        text-shadow: 0 0 14px rgba(238, 130, 238, 0.9);
+      }
+
+      /* The sentence that leaves: a copy that floats up and fades */
+      .ghost {
+        position: fixed;
+        margin: 0;
+        pointer-events: none;
+      }
+      .ghost .w,
+      .ghost .tr-lang2,
+      .ghost .end-title {
+        animation: none;
+      }
+
+      /* Loading: two shimmering lines where the sentence will be */
+      .skeleton span {
+        display: block;
+        width: 62vw;
+        max-width: 420px;
+        height: 15px;
+        margin: 12px auto;
+        border-radius: 8px;
+        background: linear-gradient(90deg, #1f1f1f 25%, #33284a 50%, #1f1f1f 75%);
+        background-size: 200% 100%;
+        animation: shimmer 1.3s linear infinite;
+      }
+      .skeleton span + span {
+        width: 44vw;
+        max-width: 300px;
+        animation-delay: 0.15s;
+      }
+      @keyframes shimmer {
+        from { background-position: 100% 0; }
+        to { background-position: -100% 0; }
+      }
+
+      .end-title {
+        font-size: 3.2rem;
+        font-weight: 800;
+        letter-spacing: 2px;
+        background: linear-gradient(100deg, #bb86fc, #ee82ee 55%, #ffb74d);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        animation: end-pop 0.8s var(--spring) backwards;
+      }
+      @keyframes end-pop {
+        from {
+          opacity: 0;
+          transform: scale(0.4) rotate(-8deg);
+        }
+      }
+      .confetti {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 50;
       }
 
       /* OPTIMIZED REPEAT BUTTON */
       .repeat-btn {
+        position: relative;
+        overflow: hidden;
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
+        gap: 16px;
         padding: 40px 60px;
         min-width: 200px;
         width: 95%;
@@ -132,15 +310,84 @@
         color: var(--accent-color);
         border-radius: 5px;
         cursor: pointer;
+        font-family: inherit;
         font-weight: bold;
         font-size: 1.1rem;
-        transition: transform 0.1s ease, background 0.2s;
+        transition: transform 0.35s var(--spring), background 0.3s, box-shadow 0.5s;
         touch-action: manipulation;
       }
 
       .repeat-btn:active {
         transform: scale(0.92);
         background: rgba(187, 134, 252, 0.2);
+        transition-duration: 0.08s;
+      }
+      body.speaking .repeat-btn {
+        background: rgba(187, 134, 252, 0.1);
+        box-shadow: 0 0 26px rgba(187, 134, 252, 0.22), inset 0 0 20px rgba(187, 134, 252, 0.08);
+      }
+      .repeat-icon {
+        display: inline-block;
+      }
+
+      /* Sound bars on both sides of "Repeat": flat while silent, dancing
+         while a voice is speaking */
+      .eq {
+        display: inline-flex;
+        align-items: center;
+        gap: 3px;
+        height: 20px;
+      }
+      .eq i {
+        width: 3px;
+        height: 100%;
+        border-radius: 2px;
+        background: currentColor;
+        opacity: 0.35;
+        transform: scaleY(0.15);
+        transition: opacity 0.3s, transform 0.3s;
+      }
+      body.speaking .eq i {
+        opacity: 0.95;
+        animation: eq 0.62s ease-in-out infinite alternate;
+      }
+      /* The start points are spread so two bars rise while two fall from
+         the first moment on (a delay past one duration is the way down). */
+      body.speaking .eq i:nth-child(1) { animation-duration: 0.47s; animation-delay: -0.05s; }
+      body.speaking .eq i:nth-child(2) { animation-duration: 0.71s; animation-delay: -0.85s; }
+      body.speaking .eq i:nth-child(3) { animation-duration: 0.39s; animation-delay: -0.2s; }
+      body.speaking .eq i:nth-child(4) { animation-duration: 0.58s; animation-delay: -0.93s; }
+      @keyframes eq {
+        from { transform: scaleY(0.2); }
+        to { transform: scaleY(1); }
+      }
+
+      /* The line between the halves is the progress through the course;
+         a light runs along it at every new sentence. */
+      #progress {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 3px;
+        background: #2a2a2a;
+        overflow: hidden;
+      }
+      #progress-fill {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(90deg, #6d3fc4, #bb86fc 85%, #f6e3ff);
+        transform: translateX(-100%);
+        transition: transform 0.7s var(--ease-out);
+      }
+      #progress-pulse {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 35%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, #f6e3ff, transparent);
+        opacity: 0;
       }
 
       #button-area {
@@ -150,29 +397,47 @@
 
       /* OPTIMIZED NEXT BUTTON */
       .next-btn {
+        position: relative;
+        overflow: hidden;
         width: 100%;
         height: 100%;
-        background: linear-gradient(to bottom, #1e1e1e, #181818);
+        background:
+          radial-gradient(120% 55% at 50% 0%, rgba(187, 134, 252, 0.08), transparent 65%),
+          linear-gradient(to bottom, #1e1e1e, #181818);
         color: var(--accent-color);
         border: none;
+        font-family: inherit;
         font-size: 4.5rem;
         cursor: pointer;
         display: flex;
         flex-direction: column;
         justify-content: center;
         align-items: center;
-        transition: background 0.1s, transform 0.1s;
+        transition: background 0.2s, transform 0.35s var(--spring), opacity 0.35s, filter 0.35s;
         touch-action: manipulation;
       }
 
       .next-btn:active {
         background: #252525;
         transform: scale(0.98);
+        transition-duration: 0.08s;
       }
 
       .next-btn:disabled {
         opacity: 0.3;
         filter: grayscale(1);
+      }
+      .next-label {
+        display: inline-block;
+        animation: line-in 0.6s var(--spring) 0.15s backwards;
+      }
+
+      /* A ring of light spreads from where the finger landed */
+      .ripple {
+        position: absolute;
+        border-radius: 50%;
+        pointer-events: none;
+        background: radial-gradient(circle, rgba(187, 134, 252, 0.4) 0%, rgba(187, 134, 252, 0.14) 55%, transparent 70%);
       }
 
       .counter {
@@ -181,6 +446,36 @@
         margin-top: 15px;
         letter-spacing: 2px;
       }
+      /* The sentence number rolls like a counter wheel */
+      .roll {
+        display: inline-block;
+        position: relative;
+        overflow: hidden;
+        vertical-align: bottom;
+      }
+      .roll-in {
+        display: inline-block;
+        animation: roll-in 0.38s var(--spring) backwards;
+      }
+      .roll-out {
+        position: absolute;
+        right: 0;
+        animation: roll-out 0.3s ease-in forwards;
+      }
+      .roll.back .roll-in { animation-name: roll-in-back; }
+      .roll.back .roll-out { animation-name: roll-out-back; }
+      @keyframes roll-in {
+        from { transform: translateY(100%); opacity: 0; }
+      }
+      @keyframes roll-out {
+        to { transform: translateY(-100%); opacity: 0; }
+      }
+      @keyframes roll-in-back {
+        from { transform: translateY(-100%); opacity: 0; }
+      }
+      @keyframes roll-out-back {
+        to { transform: translateY(100%); opacity: 0; }
+      }
 
       /* Voice picker modal */
       #voice-modal-overlay {
@@ -188,12 +483,43 @@
         position: fixed;
         inset: 0;
         background: rgba(0, 0, 0, 0.7);
+        -webkit-backdrop-filter: blur(6px);
+        backdrop-filter: blur(6px);
         z-index: 100;
         justify-content: center;
         align-items: center;
       }
       #voice-modal-overlay.open {
         display: flex;
+        animation: fade-in 0.22s ease-out both;
+      }
+      #voice-modal-overlay.open #voice-modal {
+        animation: sheet-in 0.42s var(--spring) both;
+      }
+      #voice-modal-overlay.closing {
+        pointer-events: none;
+        animation: fade-out 0.18s ease-in forwards;
+      }
+      #voice-modal-overlay.closing #voice-modal {
+        animation: sheet-out 0.18s ease-in forwards;
+      }
+      @keyframes fade-in {
+        from { opacity: 0; }
+      }
+      @keyframes fade-out {
+        to { opacity: 0; }
+      }
+      @keyframes sheet-in {
+        from {
+          opacity: 0;
+          transform: translateY(28px) scale(0.94);
+        }
+      }
+      @keyframes sheet-out {
+        to {
+          opacity: 0;
+          transform: translateY(14px) scale(0.97);
+        }
       }
       #voice-modal {
         background: #1a1a1a;
@@ -205,6 +531,7 @@
         display: flex;
         flex-direction: column;
         overflow: hidden;
+        box-shadow: 0 18px 50px rgba(0, 0, 0, 0.6), 0 0 40px rgba(187, 134, 252, 0.08);
       }
       #voice-modal-title {
         padding: 16px;
@@ -226,16 +553,31 @@
         border: 2px solid #333;
         border-radius: 8px;
         color: var(--text-color);
+        font-family: inherit;
         font-size: 0.95rem;
         cursor: pointer;
+        transition: transform 0.3s var(--spring), background 0.2s, border-color 0.2s, color 0.2s;
+        animation: option-in 0.4s var(--ease-out) backwards;
+      }
+      @keyframes option-in {
+        from {
+          opacity: 0;
+          transform: translateY(12px);
+        }
       }
       .voice-option:active {
         background: #2a2a2a;
+        transform: scale(0.97);
+        transition-duration: 0.08s;
       }
       .voice-option.current {
         border-color: var(--accent-color);
         color: var(--accent-color);
         background: rgba(187, 134, 252, 0.1);
+      }
+      .voice-option.picked {
+        transform: scale(1.03);
+        box-shadow: 0 0 18px rgba(187, 134, 252, 0.35);
       }
       .voice-option-lang {
         display: block;
@@ -251,8 +593,25 @@
         border-right: none;
         border-bottom: none;
         color: var(--danger-color);
+        font-family: inherit;
         font-weight: bold;
         cursor: pointer;
+        transition: background 0.2s;
+      }
+      #voice-modal-cancel:active {
+        background: rgba(207, 102, 121, 0.12);
+      }
+
+      /* People who ask their device for less motion get the plain page */
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation-duration: 0.01ms !important;
+          animation-delay: 0s !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.01ms !important;
+        }
       }
     </style>
   </head>
@@ -267,20 +626,23 @@
     </div>
 
     <div id="display-area">
-      <div id="content-container">Loading...</div>
+      <div id="content-container"></div>
       <button
         id="repeat-btn-el"
         class="repeat-btn"
         onclick="speakCurrent()"
         style="display: none"
       >
-        Repeat ↻
+        <span class="eq"><i></i><i></i><i></i><i></i></span>
+        <span>Repeat <span class="repeat-icon">↻</span></span>
+        <span class="eq"><i></i><i></i><i></i><i></i></span>
       </button>
+      <div id="progress"><div id="progress-fill"></div><div id="progress-pulse"></div></div>
     </div>
 
     <div id="button-area">
       <button class="next-btn" onclick="incrementIndex()" disabled>
-        NEXT
+        <span class="next-label">NEXT</span>
         <div id="counter-display" class="counter"></div>
       </button>
     </div>
@@ -329,6 +691,199 @@
           .replace(/</g, "&lt;")
           .replace(/>/g, "&gt;")
           .replace(/"/g, "&quot;");
+      }
+
+      // ---- Motion -------------------------------------------------------
+      // Everything that moves goes through here. `calm` is true when the
+      // device asks for less motion (or the browser cannot animate): then
+      // nothing below runs and the page behaves as it did without it.
+      const calm = matchMedia("(prefers-reduced-motion: reduce)").matches || !Element.prototype.animate;
+      const SPRING = "cubic-bezier(0.2, 1.3, 0.35, 1)";
+
+      function play(el, frames, options) {
+        return calm || !el ? null : el.animate(frames, options);
+      }
+
+      // A sentence as one span per word: the words rise in one after the
+      // other (when firstDelay is given) and can light up while spoken.
+      // data-s is where the word starts in the text, which is what a
+      // voice reports while it reads.
+      function wordSpans(text, firstDelay) {
+        const words = [...String(text ?? "").matchAll(/\S+/g)];
+        const step = Math.min(34, 320 / Math.max(words.length, 1));
+        return words.map((m, i) => {
+          const delay = firstDelay === undefined ? "" : ` style="animation-delay:${Math.round(firstDelay + i * step)}ms"`;
+          return `<span class="w" data-s="${m.index}"${delay}>${escapeHtml(m[0])}</span>`;
+        }).join(" ");
+      }
+
+      const SKELETON = `<div class="skeleton"><span></span><span></span></div>`;
+
+      // Puts new content in the sentence area. What was there floats up
+      // and fades as a copy, so the new sentence can come in at once, and
+      // the Repeat button glides to its new place instead of jumping
+      // when the text is a line longer or shorter.
+      function swapContent(html, showRepeat) {
+        const container = document.getElementById("content-container");
+        const repeatBtn = document.getElementById("repeat-btn-el");
+        setSpeaking(0);
+        const from = container.getBoundingClientRect();
+        const wasShown = repeatBtn.style.display !== "none";
+        const btnTop = repeatBtn.getBoundingClientRect().top;
+
+        document.querySelectorAll(".ghost").forEach((g) => g.remove());
+        if (!calm && container.firstElementChild && from.height) {
+          const ghost = container.cloneNode(true);
+          ghost.removeAttribute("id");
+          ghost.className = "ghost";
+          ghost.style.cssText = `left:${from.left}px;top:${from.top}px;width:${from.width}px`;
+          container.parentNode.appendChild(ghost);
+          ghost.animate(
+            [{ opacity: 1, transform: "none", filter: "blur(0)" },
+             { opacity: 0, transform: "translateY(-26px) scale(0.96)", filter: "blur(5px)" }],
+            { duration: 220, easing: "cubic-bezier(0.4, 0, 1, 1)" }
+          ).onfinish = () => ghost.remove();
+        }
+
+        container.innerHTML = html;
+        repeatBtn.style.display = showRepeat ? "inline-flex" : "none";
+        if (!showRepeat) return;
+        if (wasShown) {
+          const moved = btnTop - repeatBtn.getBoundingClientRect().top;
+          if (moved) play(repeatBtn, [{ transform: `translateY(${moved}px)` }, { transform: "none" }], { duration: 460, easing: SPRING });
+        } else {
+          play(repeatBtn, [{ opacity: 0, transform: "translateY(18px) scale(0.96)" }, { opacity: 1, transform: "none" }],
+            { duration: 520, easing: SPRING, delay: 140, fill: "backwards" });
+        }
+      }
+
+      // The sentence number under NEXT rolls to its new value.
+      let shownCount = null;
+      function setCounter(n, total) {
+        const counter = document.getElementById("counter-display");
+        if (n === null) {
+          counter.innerHTML = "";
+          shownCount = null;
+          return;
+        }
+        const roll = !calm && shownCount !== null && shownCount !== n;
+        counter.innerHTML =
+          `<span class="roll${roll && n < shownCount ? " back" : ""}">` +
+          (roll ? `<span class="roll-out">${shownCount}</span>` : "") +
+          `<span class="${roll ? "roll-in" : ""}">${n}</span></span> of ${total}`;
+        shownCount = n;
+      }
+
+      // The line between the halves: how far through the course (0..1),
+      // with a light running along it at every new sentence.
+      function setProgress(part, pulse) {
+        document.getElementById("progress-fill").style.transform = `translateX(${(part - 1) * 100}%)`;
+        if (pulse) {
+          play(document.getElementById("progress-pulse"),
+            [{ transform: "translateX(-100%)", opacity: 0 },
+             { opacity: 1, offset: 0.25 },
+             { transform: "translateX(290%)", opacity: 0 }],
+            { duration: 800, easing: "cubic-bezier(0.3, 0.6, 0.3, 1)" });
+        }
+      }
+
+      // Which line a voice is reading: 0 = silence, 1 = the sentence,
+      // 2 = its translation. The line glows, the sound bars in the Repeat
+      // button dance and the lights behind the text brighten.
+      function setSpeaking(line) {
+        document.body.classList.toggle("speaking", !!line);
+        document.querySelectorAll("#content-container .tr-lang1, #content-container .tr-lang2").forEach((el) => {
+          el.classList.remove("speaking", "karaoke");
+          el.querySelectorAll(".w").forEach((w) => w.classList.remove("now", "done"));
+        });
+        if (line) document.querySelector(`#content-container .tr-lang${line}`)?.classList.add("speaking");
+      }
+
+      // A voice reached the word at charIndex: light it, keep the words
+      // before it lit and dim the ones still to come. Voices that never
+      // report their position leave the whole line glowing instead.
+      function markWord(line, charIndex) {
+        const el = document.querySelector(`#content-container .tr-lang${line}`);
+        if (!el) return;
+        const words = [...el.querySelectorAll(".w")];
+        let at = -1;
+        words.forEach((w, i) => { if (Number(w.dataset.s) <= charIndex) at = i; });
+        if (at < 0) return;
+        el.classList.add("karaoke");
+        words.forEach((w, i) => {
+          w.classList.toggle("done", i < at);
+          w.classList.toggle("now", i === at);
+        });
+      }
+
+      // A ring of light spreads over a button from where it was touched.
+      function addRipple(btn) {
+        btn.addEventListener("pointerdown", (e) => {
+          if (calm || btn.disabled) return;
+          const r = btn.getBoundingClientRect();
+          const x = e.clientX - r.left, y = e.clientY - r.top;
+          const size = 2 * Math.hypot(Math.max(x, r.width - x), Math.max(y, r.height - y));
+          const ring = document.createElement("span");
+          ring.className = "ripple";
+          ring.style.cssText = `width:${size}px;height:${size}px;left:${x - size / 2}px;top:${y - size / 2}px`;
+          btn.appendChild(ring);
+          ring.animate([{ transform: "scale(0)", opacity: 1 }, { transform: "scale(1)", opacity: 0 }],
+            { duration: 700, easing: "cubic-bezier(0.2, 0.7, 0.3, 1)" }).onfinish = () => ring.remove();
+        });
+      }
+
+      // The last sentence is done: paper confetti bursts from the middle
+      // of the sentence area and falls off the screen.
+      function confetti() {
+        if (calm) return;
+        const canvas = document.createElement("canvas");
+        canvas.className = "confetti";
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const W = innerWidth, H = innerHeight;
+        canvas.width = W * dpr;
+        canvas.height = H * dpr;
+        document.body.appendChild(canvas);
+        const g = canvas.getContext("2d");
+        g.scale(dpr, dpr);
+        const colors = ["#bb86fc", "#ee82ee", "#4caf50", "#ffb74d", "#f6e3ff", "#7fd8ff"];
+        const bits = Array.from({ length: 160 }, (_, i) => {
+          const angle = -Math.PI / 2 + (Math.random() - 0.5) * 2.2;
+          const speed = 6 + Math.random() * 14;
+          return {
+            x: W / 2, y: H * 0.3,
+            vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed,
+            w: 5 + Math.random() * 6, h: 8 + Math.random() * 8,
+            turn: Math.random() * 6.28, spin: (Math.random() - 0.5) * 0.4,
+            flip: Math.random() * 6.28, color: colors[i % colors.length],
+          };
+        });
+        const start = performance.now();
+        let last = start;
+        (function frame(now) {
+          const dt = Math.min((now - last) / 16.7, 3);
+          last = now;
+          const age = now - start;
+          g.clearRect(0, 0, W, H);
+          g.globalAlpha = Math.max(0, 1 - Math.max(0, age - 2300) / 900);
+          for (const b of bits) {
+            const drag = Math.pow(0.985, dt);
+            b.vx *= drag;
+            b.vy = b.vy * drag + 0.3 * dt;
+            b.x += b.vx * dt;
+            b.y += b.vy * dt;
+            b.turn += b.spin * dt;
+            b.flip += 0.16 * dt;
+            g.save();
+            g.translate(b.x, b.y);
+            g.rotate(b.turn);
+            g.scale(1, Math.cos(b.flip));
+            g.fillStyle = b.color;
+            g.fillRect(-b.w / 2, -b.h / 2, b.w, b.h);
+            g.restore();
+          }
+          if (age < 3200) requestAnimationFrame(frame);
+          else canvas.remove();
+        })(start);
       }
 
       let texts = [];
@@ -423,24 +978,36 @@
         title.textContent = `Pick a ${shortLang.toUpperCase()} voice`;
         list.innerHTML = '';
 
-        voices.forEach(v => {
+        voices.forEach((v, i) => {
           const btn = document.createElement('button');
           btn.className = 'voice-option' + (v.voiceURI === currentURI ? ' current' : '');
+          btn.style.animationDelay = `${80 + Math.min(i, 12) * 28}ms`; // the list builds up row by row
           btn.innerHTML = `${escapeHtml(v.name)}<span class="voice-option-lang">${escapeHtml(v.lang)}${v.voiceURI === currentURI ? ' · current' : ''}</span>`;
-          btn.onclick = () => selectVoice(shortLang, v.voiceURI, v.name);
+          btn.onclick = () => selectVoice(shortLang, v.voiceURI, btn);
           list.appendChild(btn);
         });
 
+        clearTimeout(modalTimer);
+        overlay.classList.remove('closing');
         overlay.classList.add('open');
       }
 
-      function selectVoice(shortLang, voiceURI, name) {
+      // The picked row lights up for a moment before the sheet closes.
+      function selectVoice(shortLang, voiceURI, btn) {
         localStorage.setItem('voiceURI_' + shortLang, voiceURI);
-        closeVoiceModal();
+        document.querySelectorAll('.voice-option.current').forEach(o => o.classList.remove('current'));
+        btn.classList.add('current', 'picked');
+        setTimeout(closeVoiceModal, calm ? 0 : 170);
       }
 
+      // Closing plays the sheet's way out first, then hides it.
+      let modalTimer = 0;
       function closeVoiceModal() {
-        document.getElementById('voice-modal-overlay').classList.remove('open');
+        const overlay = document.getElementById('voice-modal-overlay');
+        if (!overlay.classList.contains('open')) return;
+        overlay.classList.add('closing');
+        clearTimeout(modalTimer);
+        modalTimer = setTimeout(() => overlay.classList.remove('open', 'closing'), calm ? 0 : 180);
       }
 
       // Preload voices for browsers that load them asynchronously (like Safari/Chrome).
@@ -467,9 +1034,9 @@
         const loadingId = courseId;
         texts = [];
         updateButtonsUI();
-        document.getElementById("content-container").innerHTML = "Loading...";
-        document.getElementById("repeat-btn-el").style.display = "none";
-        document.getElementById("counter-display").innerHTML = "";
+        swapContent(SKELETON, false);
+        setCounter(null);
+        setProgress(0);
         document.querySelector(".next-btn").disabled = true;
         try {
           const url = TEXTS_BASE + course().file;
@@ -485,7 +1052,7 @@
         } catch (e) {
           if (loadingId !== courseId) return;
           console.error("Error loading JSON:", e);
-          document.getElementById("content-container").innerHTML = `Could not load ${course().file}`;
+          swapContent(`Could not load ${course().file}`, false);
         }
       }
 
@@ -542,6 +1109,7 @@
         speechRun++;
         currentUtterance = null;
         window.speechSynthesis.cancel();
+        setSpeaking(0);
       }
 
       async function speakCurrent() {
@@ -561,10 +1129,10 @@
 
         const queue = [];
         for (let i = 0; i < settings.lang1Repeat; i++) {
-          queue.push({ text: lang1Of(item), lang: course().lang });
+          queue.push({ text: lang1Of(item), lang: course().lang, line: 1 });
         }
         for (let i = 0; i < settings.lang2Repeat; i++) {
-          queue.push({ text: lang2Of(item), lang: course().to.lang });
+          queue.push({ text: lang2Of(item), lang: course().to.lang, line: 2 });
         }
 
         playQueue(queue, 0, run);
@@ -574,10 +1142,11 @@
         if (run !== speechRun) return;
         if (index >= queue.length) {
           currentUtterance = null;
+          setSpeaking(0);
           return;
         }
 
-        const { text, lang } = queue[index];
+        const { text, lang, line } = queue[index];
         const m = new SpeechSynthesisUtterance(text);
         m.lang = lang;
 
@@ -588,10 +1157,19 @@
 
         m.onend = () => playQueue(queue, index + 1, run);
         m.onerror = (e) => {
-          if (e.error === "not-allowed") { speechBlocked = true; return; } // no tap yet
+          if (e.error === "not-allowed") { // no tap yet
+            speechBlocked = true;
+            if (run === speechRun) setSpeaking(0);
+            return;
+          }
           playQueue(queue, index + 1, run); // don't get stuck if one utterance fails
         };
+        // Where the voice says how far it has read, light the words up.
+        m.onboundary = (e) => {
+          if (run === speechRun && (!e.name || e.name === "word")) markWord(line, e.charIndex);
+        };
 
+        setSpeaking(line);
         currentUtterance = m;
         window.speechSynthesis.speak(m);
       }
@@ -615,30 +1193,68 @@
 
       function renderData() {
         const idx = getCurrentIndex();
-        const container = document.getElementById("content-container");
         const nextBtn = document.querySelector(".next-btn");
-        const repeatBtn = document.getElementById("repeat-btn-el");
-        const counter = document.getElementById("counter-display");
         if (!texts.length || idx >= texts.length) {
           stopSpeech();
-          container.innerHTML = texts.length
-            ? "End!"
-            : `No ${course().name} texts yet (${course().file} is empty).`;
-          repeatBtn.style.display = "none";
-          counter.innerHTML = texts.length ? `${texts.length} of ${texts.length}` : "";
+          swapContent(
+            texts.length
+              ? `<div class="end-title">End!</div>`
+              : `No ${course().name} texts yet (${course().file} is empty).`,
+            false
+          );
+          setCounter(texts.length ? texts.length : null, texts.length);
+          setProgress(texts.length ? 1 : 0, false);
           nextBtn.disabled = true;
+          if (texts.length) confetti();
           return;
         }
 
         const item = texts[idx];
-        const lang1Text = escapeHtml(lang1Of(item));
-        const lang2Text = escapeHtml(lang2Of(item));
-
-        container.innerHTML = `<div class="tr-lang1">${lang1Text}</div><div class="tr-lang2">${lang2Text}</div>`;
-        repeatBtn.style.display = "inline-block";
-        counter.innerHTML = `${idx + 1} of ${texts.length}`;
+        swapContent(
+          `<div class="tr-lang1">${wordSpans(lang1Of(item), 110)}</div><div class="tr-lang2">${wordSpans(lang2Of(item))}</div>`,
+          true
+        );
+        setCounter(idx + 1, texts.length);
+        setProgress((idx + 1) / texts.length, true);
         nextBtn.disabled = false;
         speakCurrent();
+      }
+
+      // Touch feedback: rings of light on the two big buttons, a kick on
+      // the NEXT label, a turn of the Repeat arrow, a bounce on the small
+      // buttons (the course button flips over to its other side).
+      {
+        const nextBtn = document.querySelector(".next-btn");
+        const repeatBtn = document.getElementById("repeat-btn-el");
+        addRipple(nextBtn);
+        addRipple(repeatBtn);
+        nextBtn.addEventListener("click", () => {
+          play(nextBtn.querySelector(".next-label"),
+            [{ transform: "none" },
+             { transform: "scale(0.9)", offset: 0.22 },
+             { transform: "translateY(-7px) scale(1.05)", offset: 0.55 },
+             { transform: "none" }],
+            { duration: 460, easing: "ease-out" });
+        });
+        repeatBtn.addEventListener("click", () => {
+          play(repeatBtn.querySelector(".repeat-icon"),
+            [{ transform: "rotate(0deg)" }, { transform: "rotate(360deg)" }],
+            { duration: 650, easing: SPRING });
+        });
+        document.querySelectorAll(".top-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            if (btn.id === "course-toggle") {
+              play(btn,
+                [{ transform: "perspective(320px) rotateX(-90deg)", opacity: 0.2 },
+                 { transform: "perspective(320px) rotateX(0deg)", opacity: 1 }],
+                { duration: 480, easing: SPRING });
+            } else {
+              // No last frame: it springs back to whatever its state says.
+              play(btn, [{ transform: "scale(0.9)", offset: 0 }, { transform: "scale(1.1)", offset: 0.45 }],
+                { duration: 380, easing: "ease-out" });
+            }
+          });
+        });
       }
 
       function incrementIndex() {
