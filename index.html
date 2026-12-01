@@ -386,17 +386,30 @@
 
         if (!candidates.length) return undefined;
 
-        const isHighQuality = (v) =>
-          /enhanced|premium|neural/i.test(v.name) || /enhanced|premium|neural/i.test(v.voiceURI || "");
+        return candidates.slice().sort((a, b) => voiceScore(b) - voiceScore(a))[0];
+      }
 
-        return candidates.find(isHighQuality) || candidates[0];
+      // How natural a voice sounds. iOS lists its robotic novelty voices
+      // (the "Eloquence" ones: Eddy, Flo, Grandma, Reed, Rocko, Sandy,
+      // Shelley, Grandpa, plus effects like Zarvox or Bells) first, so
+      // taking the first voice gave the Stephen Hawking sound. Premium /
+      // enhanced voices rank highest, robotic ones last.
+      const ROBOTIC = /^(eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley|albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|fred|junior|kathy|ralph)(\s|$)/i;
+      function voiceScore(v) {
+        const uri = v.voiceURI || "";
+        if (/eloquence|speech\.synthesis\.voice/i.test(uri) || ROBOTIC.test(v.name)) return 0;
+        if (/premium/i.test(uri + v.name)) return 4;
+        if (/enhanced|neural|natural|google/i.test(uri + v.name)) return 3;
+        if (v.localService !== false) return 2;
+        return 1;
       }
 
       // Lets the user manually pick which installed voice to use for a
       // given language, since the app has no way to read the OS-level
       // default voice via the Web Speech API. Choice is remembered.
       function pickVoice(shortLang) {
-        const voices = window.speechSynthesis.getVoices().filter(v => v.lang.startsWith(shortLang));
+        const voices = window.speechSynthesis.getVoices().filter(v => v.lang.startsWith(shortLang))
+          .sort((a, b) => voiceScore(b) - voiceScore(a)); // best first, robotic last
         if (!voices.length) {
           alert(`No ${shortLang.toUpperCase()} voices reported yet. Try again in a second, or reload the page.`);
           return;
