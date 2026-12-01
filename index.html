@@ -263,7 +263,7 @@
       <button id="lang2-toggle" onclick="cycleLang2()" class="top-btn">EN: --</button>
       <button onclick="changeIndex()" class="top-btn">Change Index</button>
       <button id="lang1-voice" onclick="pickVoice(course().short)" class="top-btn">Voice</button>
-      <button onclick="pickVoice('en')" class="top-btn">EN Voice</button>
+      <button id="lang2-voice" onclick="pickVoice(course().to.short)" class="top-btn">EN Voice</button>
     </div>
 
     <div id="display-area">
@@ -295,12 +295,14 @@
 
     <script>
       // Two courses share this page: German -> English (texts_de.json) and
-      // Italian -> English (texts_it.json). Each course keeps its own
+      // Italian -> German (texts_it.json). Each course keeps its own
       // position, repeat settings and voice in localStorage. The German
       // course keeps the original storage keys so existing progress stays.
       const COURSES = {
-        de: { short: "de", lang: "de-DE", flag: "🇩🇪", name: "German", file: "texts_de.json", suffix: "" },
-        it: { short: "it", lang: "it-IT", flag: "🇮🇹", name: "Italian", file: "texts_it.json", suffix: "_it" },
+        de: { short: "de", lang: "de-DE", flag: "🇩🇪", name: "German", file: "texts_de.json", suffix: "",
+              to: { short: "en", lang: "en-US", flag: "🇬🇧" } },
+        it: { short: "it", lang: "it-IT", flag: "🇮🇹", name: "Italian", file: "texts_it.json", suffix: "_it",
+              to: { short: "de", lang: "de-DE", flag: "🇩🇪" } },
       };
       const TEXTS_BASE = "https://raw.githubusercontent.com/GeorgeAndreasNechita/GeorgeAndreasNechita.github.io/refs/heads/main/";
 
@@ -495,7 +497,9 @@
         const c = course();
         const tag = c.short.toUpperCase();
         document.title = `${c.name} Trainer`;
-        document.getElementById("course-toggle").innerHTML = `${c.flag} ${c.name}`;        document.getElementById("lang1-voice").innerHTML = `${tag} Voice`;
+        document.getElementById("course-toggle").innerHTML = `${c.flag} ${c.name}`;
+        document.getElementById("lang1-voice").innerHTML = `${tag} Voice`;
+        document.getElementById("lang2-voice").innerHTML = `${c.to.short.toUpperCase()} Voice`;
 
         const lang1Btn = document.getElementById("lang1-toggle");
         const lang2Btn = document.getElementById("lang2-toggle");
@@ -503,7 +507,7 @@
         lang1Btn.innerHTML = `${c.flag} ${tag}: ${settings.lang1Repeat === 0 ? "OFF" : settings.lang1Repeat + "x"}`;
         lang1Btn.className = "top-btn " + (settings.lang1Repeat === 0 ? "state-off" : "state-" + settings.lang1Repeat + "x");
 
-        lang2Btn.innerHTML = `🇬🇧 EN: ${settings.lang2Repeat === 0 ? "OFF" : "1x"}`;
+        lang2Btn.innerHTML = `${c.to.flag} ${c.to.short.toUpperCase()}: ${settings.lang2Repeat === 0 ? "OFF" : "1x"}`;
         lang2Btn.className = "top-btn " + (settings.lang2Repeat === 0 ? "state-off" : "state-1x");
       }
 
@@ -547,7 +551,7 @@
           queue.push({ text: lang1Of(item), lang: course().lang });
         }
         for (let i = 0; i < settings.lang2Repeat; i++) {
-          queue.push({ text: lang2Of(item), lang: "en-US" });
+          queue.push({ text: lang2Of(item), lang: course().to.lang });
         }
 
         playQueue(queue, 0, run);
