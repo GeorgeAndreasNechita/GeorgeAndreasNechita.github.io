@@ -22,6 +22,10 @@
         /* Motion: one spring (a small overshoot) and one soft ease-out */
         --spring: cubic-bezier(0.2, 1.3, 0.35, 1);
         --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+        /* How much of the screen the NEXT part takes, in percent (the
+           Layout menu changes it). */
+        --next: 50;
       }
 
       * {
@@ -37,6 +41,10 @@
         background-color: var(--bg-color);
         color: var(--text-color);
         overflow: hidden;
+      }
+      body {
+        display: flex;
+        flex-direction: column;
       }
 
       /* Top Control Bar */
@@ -78,6 +86,7 @@
       .top-btn:nth-child(4) { animation-delay: 135ms; }
       .top-btn:nth-child(5) { animation-delay: 180ms; }
       .top-btn:nth-child(6) { animation-delay: 225ms; }
+      .top-btn:nth-child(7) { animation-delay: 270ms; }
       .top-btn:active {
         transform: scale(0.93);
         transition-duration: 0.08s;
@@ -120,7 +129,8 @@
       /* Main Area */
       #display-area {
         position: relative;
-        height: 50vh;
+        flex: 1 1 0;
+        min-height: 0;
         display: flex;
         flex-direction: column;
         justify-content: center;
@@ -251,7 +261,7 @@
         justify-content: center;
         align-items: center;
         gap: 16px;
-        padding: 40px 60px;
+        padding: clamp(10px, calc((100 - var(--next)) * 0.11vh), 40px) 60px;
         min-width: 200px;
         width: 95%;
         background: rgba(187, 134, 252, 0.05);
@@ -326,8 +336,31 @@
       }
 
       #button-area {
-        height: 50vh;
+        flex: 0 0 calc(var(--next) * 1%);
+        min-height: 0;
         width: 100%;
+      }
+
+      /* Layout menu, "NEXT above": the halves trade places, the small
+         buttons move to the bottom edge and the progress line stays
+         between the halves. */
+      body.next-top #button-area {
+        order: -1;
+      }
+      body.next-top .top-controls {
+        top: auto;
+        bottom: 10px;
+        flex-wrap: wrap-reverse;
+      }
+      body.next-top #content-container {
+        margin-top: 0;
+      }
+      body.next-top #display-area {
+        padding-bottom: 12vh;
+      }
+      body.next-top #progress {
+        top: 0;
+        bottom: auto;
       }
 
       /* OPTIMIZED NEXT BUTTON */
@@ -342,7 +375,7 @@
         color: var(--accent-color);
         border: none;
         font-family: inherit;
-        font-size: 4.5rem;
+        font-size: min(4.5rem, calc(var(--next) * 0.3vh));
         cursor: pointer;
         display: flex;
         flex-direction: column;
@@ -537,6 +570,41 @@
         background: rgba(207, 102, 121, 0.12);
       }
 
+      /* Layout menu: the page stays visible behind it, so the change
+         shows while the slider moves. */
+      #voice-modal-overlay.see-through {
+        background: rgba(0, 0, 0, 0.3);
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+      }
+      .layout-row {
+        padding: 10px 6px 4px;
+      }
+      .layout-label {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.9rem;
+        font-weight: bold;
+        margin-bottom: 10px;
+      }
+      .layout-label b {
+        color: var(--accent-color);
+      }
+      #layout-size {
+        width: 100%;
+        height: 32px;
+        margin: 0;
+        accent-color: var(--accent-color);
+        cursor: pointer;
+      }
+      .layout-pair {
+        display: flex;
+        gap: 8px;
+      }
+      .layout-pair .voice-option {
+        text-align: center;
+      }
+
       /* People who ask their device for less motion get the plain page.
          The sound bars (the only <i> elements) keep moving: they are how
          the page shows that a voice is speaking. */
@@ -560,6 +628,7 @@
       <button onclick="changeIndex()" class="top-btn">Change Index</button>
       <button id="lang1-voice" onclick="pickVoice(course().short)" class="top-btn">Voice</button>
       <button id="lang2-voice" onclick="pickVoice(course().to.short)" class="top-btn">EN Voice</button>
+      <button id="layout-btn" onclick="openLayout()" class="top-btn">Layout</button>
     </div>
 
     <div id="display-area">
@@ -906,6 +975,8 @@
 
         title.textContent = `Pick a ${shortLang.toUpperCase()} voice`;
         list.innerHTML = '';
+        overlay.classList.remove('see-through');
+        document.getElementById('voice-modal-cancel').textContent = 'Cancel';
 
         voices.forEach((v, i) => {
           const btn = document.createElement('button');
@@ -927,6 +998,64 @@
         document.querySelectorAll('.voice-option.current').forEach(o => o.classList.remove('current'));
         btn.classList.add('current', 'picked');
         setTimeout(closeVoiceModal, calm ? 0 : 170);
+      }
+
+      // ---- Layout -------------------------------------------------------
+      // How the screen is split between the sentence and NEXT: the share
+      // NEXT takes (percent) and which of the two is on top. Kept in
+      // localStorage for all courses.
+      const NEXT_MIN = 20, NEXT_MAX = 80, NEXT_DEFAULT = 50;
+      let layout = { next: NEXT_DEFAULT, top: false };
+      {
+        const n = parseInt(localStorage.getItem('layout_next_size'));
+        if (!Number.isNaN(n)) layout.next = Math.min(NEXT_MAX, Math.max(NEXT_MIN, n));
+        layout.top = localStorage.getItem('layout_next_top') === '1';
+      }
+
+      function applyLayout() {
+        document.documentElement.style.setProperty('--next', layout.next);
+        document.body.classList.toggle('next-top', layout.top);
+      }
+      applyLayout();
+
+      function setLayout(change) {
+        Object.assign(layout, change);
+        localStorage.setItem('layout_next_size', layout.next);
+        localStorage.setItem('layout_next_top', layout.top ? '1' : '0');
+        applyLayout();
+        showLayoutValues();
+      }
+
+      function showLayoutValues() {
+        const slider = document.getElementById('layout-size');
+        if (!slider) return;
+        slider.value = layout.next;
+        document.getElementById('layout-size-value').textContent = layout.next + '%';
+        document.getElementById('layout-below').classList.toggle('current', !layout.top);
+        document.getElementById('layout-above').classList.toggle('current', layout.top);
+      }
+
+      // The Layout menu uses the same sheet as the voice picker.
+      function openLayout() {
+        const overlay = document.getElementById('voice-modal-overlay');
+        document.getElementById('voice-modal-title').textContent = 'Layout';
+        document.getElementById('voice-modal-cancel').textContent = 'Done';
+        document.getElementById('voice-modal-list').innerHTML = `
+          <div class="layout-row">
+            <div class="layout-label"><span>Size of NEXT</span><b id="layout-size-value"></b></div>
+            <input id="layout-size" type="range" min="${NEXT_MIN}" max="${NEXT_MAX}" step="5"
+              oninput="setLayout({ next: Number(this.value) })" />
+          </div>
+          <div class="layout-pair">
+            <button id="layout-below" class="voice-option" onclick="setLayout({ top: false })">NEXT below</button>
+            <button id="layout-above" class="voice-option" onclick="setLayout({ top: true })">NEXT above</button>
+          </div>
+          <button class="voice-option" style="text-align:center"
+            onclick="setLayout({ next: NEXT_DEFAULT, top: false })">Reset</button>`;
+        showLayoutValues();
+        clearTimeout(modalTimer);
+        overlay.classList.remove('closing');
+        overlay.classList.add('open', 'see-through');
       }
 
       // Closing plays the sheet's way out first, then hides it.
