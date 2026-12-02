@@ -143,12 +143,12 @@
       }
       .tr-lang1 {
         color: var(--secondary-color);
-        font-size: 1.15rem;
+        font-size: calc(1.15rem * var(--size1, 1));
         font-weight: 600;
         margin-bottom: 8px;
       }
       .tr-lang2 {
-        font-size: 1.15rem;
+        font-size: calc(1.15rem * var(--size2, 1));
         opacity: 0.7;
         margin-bottom: 25px;
         transition: opacity 0.4s ease;
@@ -194,6 +194,15 @@
         opacity: 1;
         color: #fff;
         transform: translateY(-2px) scale(1.06);
+      }
+
+      /* A word can be tapped to hear it alone: it lights while spoken. */
+      #content-container .w {
+        cursor: pointer;
+      }
+      .w.tapped {
+        color: #fff;
+        transform: translateY(-2px) scale(1.1);
       }
 
       /* The sentence that leaves: a copy that floats up and fades */
@@ -590,7 +599,8 @@
       .layout-label b {
         color: var(--accent-color);
       }
-      #layout-size {
+      #layout-size,
+      .layout-slider {
         width: 100%;
         height: 32px;
         margin: 0;
@@ -792,7 +802,7 @@
         document.body.classList.toggle("speaking", !!line);
         document.querySelectorAll("#content-container .tr-lang1, #content-container .tr-lang2").forEach((el) => {
           el.classList.remove("speaking", "karaoke");
-          el.querySelectorAll(".w").forEach((w) => w.classList.remove("now", "done"));
+          el.querySelectorAll(".w").forEach((w) => w.classList.remove("now", "done", "tapped"));
         });
         if (line) document.querySelector(`#content-container .tr-lang${line}`)?.classList.add("speaking");
       }
@@ -812,6 +822,49 @@
           w.classList.toggle("done", i < at);
           w.classList.toggle("now", i === at);
         });
+      }
+
+      // Many voices (most on Android) never say which word they are at.
+      // For those the words are lit by the clock: each word gets a share
+      // of the time by its length (plus a pause after punctuation), and
+      // the pace of each voice is measured from how long its sentences
+      // really took, so it gets more exact after the first sentences.
+      const PACE_DEFAULT = 68; // ms per letter until a voice is measured
+      const wordReporters = new Set(); // voices that report words themselves
+      let paceTimer = 0;
+
+      function paceKey(m) {
+        return "speechPace_" + (m.voice ? m.voice.voiceURI : m.lang);
+      }
+      function wordWeight(word) {
+        return word.length + 1 + (/[.!?…:;]["'»”)]*$/.test(word) ? 6 : /[,–—]$/.test(word) ? 3 : 0);
+      }
+      function stopPacing() {
+        clearTimeout(paceTimer);
+        paceTimer = 0;
+      }
+      function startPacing(m, line, text) {
+        stopPacing();
+        if (wordReporters.has(paceKey(m))) return;
+        const words = [...text.matchAll(/\S+/g)];
+        if (!words.length) return;
+        const unit = parseFloat(localStorage.getItem(paceKey(m))) || PACE_DEFAULT;
+        m.paceStart = performance.now();
+        m.paceWeight = words.reduce((sum, w) => sum + wordWeight(w[0]), 0);
+        let at = 0, due = 0;
+        (function step() {
+          markWord(line, words[at].index);
+          due += wordWeight(words[at][0]) * unit;
+          if (++at < words.length) paceTimer = setTimeout(step, Math.max(0, m.paceStart + due - performance.now()));
+        })();
+      }
+      // A sentence was read to its end: remember how fast this voice is.
+      function learnPace(m) {
+        if (!m.paceStart || m.paceWeight < 12 || wordReporters.has(paceKey(m))) return;
+        const unit = (performance.now() - m.paceStart) / m.paceWeight;
+        if (!(unit > 25 && unit < 220)) return;
+        const known = parseFloat(localStorage.getItem(paceKey(m)));
+        localStorage.setItem(paceKey(m), (known ? (known + unit) / 2 : unit).toFixed(1));
       }
 
       // A ring of light spreads over a button from where it was touched.
@@ -1012,11 +1065,35 @@
         layout.top = localStorage.getItem('layout_next_top') === '1';
       }
 
+      // The text size of each language (percent), kept per language, so
+      // German has one size in both courses.
+      const FONT_MIN = 70, FONT_MAX = 250;
+      function fontSizeOf(short) {
+        const n = parseInt(localStorage.getItem('fontSize_' + short));
+        return Number.isNaN(n) ? 100 : Math.min(FONT_MAX, Math.max(FONT_MIN, n));
+      }
+      function applyFontSizes() {
+        document.documentElement.style.setProperty('--size1', fontSizeOf(course().short) / 100);
+        document.documentElement.style.setProperty('--size2', fontSizeOf(course().to.short) / 100);
+      }
+      function setFontSize(short, percent) {
+        localStorage.setItem('fontSize_' + short, percent);
+        applyFontSizes();
+        showLayoutValues();
+      }
+      function resetLayout() {
+        localStorage.removeItem('fontSize_' + course().short);
+        localStorage.removeItem('fontSize_' + course().to.short);
+        applyFontSizes();
+        setLayout({ next: NEXT_DEFAULT, top: false });
+      }
+
       function applyLayout() {
         document.documentElement.style.setProperty('--next', layout.next);
         document.body.classList.toggle('next-top', layout.top);
       }
       applyLayout();
+      applyFontSizes();
 
       function setLayout(change) {
         Object.assign(layout, change);
@@ -1033,6 +1110,10 @@
         document.getElementById('layout-size-value').textContent = layout.next + '%';
         document.getElementById('layout-below').classList.toggle('current', !layout.top);
         document.getElementById('layout-above').classList.toggle('current', layout.top);
+        for (const short of [course().short, course().to.short]) {
+          document.getElementById('font-size-' + short).value = fontSizeOf(short);
+          document.getElementById('font-value-' + short).textContent = fontSizeOf(short) + '%';
+        }
       }
 
       // The Layout menu uses the same sheet as the voice picker.
@@ -1040,18 +1121,24 @@
         const overlay = document.getElementById('voice-modal-overlay');
         document.getElementById('voice-modal-title').textContent = 'Layout';
         document.getElementById('voice-modal-cancel').textContent = 'Done';
+        const fontRows = [course(), course().to].map((l) => `
+          <div class="layout-row">
+            <div class="layout-label"><span>${l.flag} ${l.short.toUpperCase()} text size</span><b id="font-value-${l.short}"></b></div>
+            <input id="font-size-${l.short}" class="layout-slider" type="range" min="${FONT_MIN}" max="${FONT_MAX}" step="10"
+              oninput="setFontSize('${l.short}', Number(this.value))" />
+          </div>`).join('');
         document.getElementById('voice-modal-list').innerHTML = `
           <div class="layout-row">
             <div class="layout-label"><span>Size of NEXT</span><b id="layout-size-value"></b></div>
             <input id="layout-size" type="range" min="${NEXT_MIN}" max="${NEXT_MAX}" step="5"
               oninput="setLayout({ next: Number(this.value) })" />
-          </div>
+          </div>${fontRows}
           <div class="layout-pair">
             <button id="layout-below" class="voice-option" onclick="setLayout({ top: false })">NEXT below</button>
             <button id="layout-above" class="voice-option" onclick="setLayout({ top: true })">NEXT above</button>
           </div>
           <button class="voice-option" style="text-align:center"
-            onclick="setLayout({ next: NEXT_DEFAULT, top: false })">Reset</button>`;
+            onclick="resetLayout()">Reset</button>`;
         showLayoutValues();
         clearTimeout(modalTimer);
         overlay.classList.remove('closing');
@@ -1135,6 +1222,7 @@
         const c = course();
         const tag = c.short.toUpperCase();
         document.title = `${c.name} Trainer`;
+        applyFontSizes();
         document.getElementById("course-toggle").innerHTML = `${c.flag} ${c.name}`;
         document.getElementById("lang1-voice").innerHTML = `${tag} Voice`;
         document.getElementById("lang2-voice").innerHTML = `${c.to.short.toUpperCase()} Voice`;
@@ -1166,9 +1254,33 @@
       function stopSpeech() {
         speechRun++;
         currentUtterance = null;
+        stopPacing();
         window.speechSynthesis.cancel();
         setSpeaking(0);
       }
+
+      // A tapped word is spoken alone, in the language of its line.
+      function speakWord(el) {
+        const word = el.textContent.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, "");
+        if (!word) return;
+        stopSpeech();
+        const run = speechRun;
+        const lang = el.closest(".tr-lang1") ? course().lang : course().to.lang;
+        const m = new SpeechSynthesisUtterance(word);
+        m.lang = lang;
+        const voice = getVoice(lang);
+        if (voice) m.voice = voice;
+        m.onend = m.onerror = () => { if (run === speechRun) setSpeaking(0); };
+        document.body.classList.add("speaking");
+        el.classList.add("tapped");
+        play(el, [{ transform: "scale(0.9)" }, { transform: "translateY(-2px) scale(1.1)" }], { duration: 260, easing: SPRING });
+        currentUtterance = m;
+        window.speechSynthesis.speak(m);
+      }
+      document.getElementById("content-container").addEventListener("click", (e) => {
+        const word = e.target.closest(".w");
+        if (word) speakWord(word);
+      });
 
       async function speakCurrent() {
         stopSpeech();
@@ -1198,6 +1310,7 @@
 
       function playQueue(queue, index, run) {
         if (run !== speechRun) return;
+        stopPacing();
         if (index >= queue.length) {
           currentUtterance = null;
           setSpeaking(0);
@@ -1213,7 +1326,12 @@
         const voice = getVoice(lang);
         if (voice) m.voice = voice;
 
-        m.onend = () => playQueue(queue, index + 1, run);
+        m.onend = () => {
+          if (run === speechRun) learnPace(m);
+          playQueue(queue, index + 1, run);
+        };
+        // The clock starts when the voice really starts.
+        m.onstart = () => { if (run === speechRun) startPacing(m, line, text); };
         m.onerror = (e) => {
           if (e.error === "not-allowed") { // no tap yet
             speechBlocked = true;
@@ -1224,12 +1342,16 @@
         };
         // Where the voice says how far it has read, light the words up.
         m.onboundary = (e) => {
-          if (run === speechRun && (!e.name || e.name === "word")) markWord(line, e.charIndex);
+          if (run !== speechRun || (e.name && e.name !== "word")) return;
+          wordReporters.add(paceKey(m)); // this voice reports: no clock needed
+          stopPacing();
+          markWord(line, e.charIndex);
         };
 
         setSpeaking(line);
         currentUtterance = m;
         window.speechSynthesis.speak(m);
+        startPacing(m, line, text); // for browsers that never report a start
       }
 
       function getCurrentIndex() {
