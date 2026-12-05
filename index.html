@@ -348,6 +348,7 @@
         flex: 0 0 calc(var(--next) * 1%);
         min-height: 0;
         width: 100%;
+        display: flex;
       }
 
       /* Layout menu, "NEXT above": the halves trade places, the small
@@ -372,11 +373,12 @@
         bottom: auto;
       }
 
-      /* OPTIMIZED NEXT BUTTON */
-      .next-btn {
+      /* OPTIMIZED NEXT BUTTON (BACK shares its look at 20% width) */
+      .next-btn, .back-btn {
         position: relative;
         overflow: hidden;
-        width: 100%;
+        flex: 1 1 80%;
+        min-width: 0;
         height: 100%;
         background:
           radial-gradient(120% 55% at 50% 0%, rgba(187, 134, 252, 0.08), transparent 65%),
@@ -394,13 +396,24 @@
         touch-action: manipulation;
       }
 
-      .next-btn:active {
+      .back-btn {
+        flex: 0 0 20%;
+        border-right: 1px solid #2a2a2a;
+        color: #8a6bbf;
+      }
+      .back-label {
+        display: inline-block;
+        font-size: 1.4em;
+        line-height: 1;
+      }
+
+      .next-btn:active, .back-btn:active {
         background: #252525;
         transform: scale(0.98);
         transition-duration: 0.08s;
       }
 
-      .next-btn:disabled {
+      .next-btn:disabled, .back-btn:disabled {
         opacity: 0.3;
         filter: grayscale(1);
       }
@@ -657,6 +670,9 @@
     </div>
 
     <div id="button-area">
+      <button class="back-btn" onclick="decrementIndex()" aria-label="Back" disabled>
+        <span class="back-label">‹</span>
+      </button>
       <button class="next-btn" onclick="incrementIndex()" disabled>
         <span class="next-label">NEXT</span>
         <div id="counter-display" class="counter"></div>
@@ -1183,6 +1199,7 @@
         setCounter(null);
         setProgress(0);
         document.querySelector(".next-btn").disabled = true;
+        document.querySelector(".back-btn").disabled = true;
         try {
           const url = TEXTS_BASE + course().file;
           const cacheBuster = `?t=${Date.now()}`;
@@ -1374,6 +1391,7 @@
       function renderData() {
         const idx = getCurrentIndex();
         const nextBtn = document.querySelector(".next-btn");
+        document.querySelector(".back-btn").disabled = !texts.length || idx === 0;
         if (!texts.length || idx >= texts.length) {
           stopSpeech();
           swapContent(
@@ -1406,6 +1424,15 @@
         const nextBtn = document.querySelector(".next-btn");
         const repeatBtn = document.getElementById("repeat-btn-el");
         addRipple(nextBtn);
+        const backBtn = document.querySelector(".back-btn");
+        addRipple(backBtn);
+        backBtn.addEventListener("click", () => {
+          play(backBtn.querySelector(".back-label"),
+            [{ transform: "none" },
+             { transform: "translateX(-8px) scale(1.1)", offset: 0.4 },
+             { transform: "none" }],
+            { duration: 420, easing: "ease-out" });
+        });
         nextBtn.addEventListener("click", () => {
           play(nextBtn.querySelector(".next-label"),
             [{ transform: "none" },
@@ -1437,6 +1464,14 @@
 
       function incrementIndex() {
         setCurrentIndex(getCurrentIndex() + 1);
+        renderData();
+      }
+
+      // From the End screen BACK returns to the last sentence.
+      function decrementIndex() {
+        const i = Math.min(getCurrentIndex(), texts.length) - 1;
+        if (i < 0) return;
+        setCurrentIndex(i);
         renderData();
       }
 
