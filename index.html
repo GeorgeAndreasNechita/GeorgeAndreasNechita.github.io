@@ -529,6 +529,36 @@
         color: var(--accent-color);
         border-bottom: 1px solid #333;
       }
+      .voice-lang-picker {
+        padding: 10px 12px 6px;
+        border-bottom: 1px solid #2b2b2b;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+      .voice-lang-picker label {
+        font-size: 0.85rem;
+        font-weight: bold;
+        color: #bbb;
+        white-space: nowrap;
+      }
+      .voice-lang-select {
+        flex: 1;
+        min-width: 0;
+        padding: 8px 10px;
+        background: #222;
+        color: var(--text-color);
+        border: 2px solid #333;
+        border-radius: 8px;
+        font-family: inherit;
+        font-size: 0.9rem;
+        cursor: pointer;
+      }
+      .voice-lang-select:focus {
+        outline: none;
+        border-color: var(--accent-color);
+      }
       #voice-modal-list {
         overflow-y: auto;
         padding: 8px;
@@ -649,8 +679,8 @@
       <button id="lang1-toggle" onclick="cycleLang1()" class="top-btn">--</button>
       <button id="lang2-toggle" onclick="cycleLang2()" class="top-btn">EN: --</button>
       <button onclick="changeIndex()" class="top-btn">Change Index</button>
-      <button id="lang1-voice" onclick="pickVoice(course().short)" class="top-btn">Voice</button>
-      <button id="lang2-voice" onclick="pickVoice(course().to.short)" class="top-btn">EN Voice</button>
+      <button id="lang1-voice" onclick="pickVoice(1)" class="top-btn">Lang1 Voice</button>
+      <button id="lang2-voice" onclick="pickVoice(2)" class="top-btn">Lang2 Voice</button>
       <button id="layout-btn" onclick="openLayout()" class="top-btn">Layout</button>
     </div>
 
@@ -1026,33 +1056,106 @@
         return 1;
       }
 
-      // Lets the user manually pick which installed voice to use for a
-      // given language, since the app has no way to read the OS-level
-      // default voice via the Web Speech API. Choice is remembered.
-      function pickVoice(shortLang) {
-        const voices = window.speechSynthesis.getVoices().filter(v => v.lang.startsWith(shortLang))
-          .sort((a, b) => voiceScore(b) - voiceScore(a)); // best first, robotic last
-        if (!voices.length) {
-          alert(`No ${shortLang.toUpperCase()} voices reported yet. Try again in a second, or reload the page.`);
+      // Per-slot language and voice overrides for Lang1 and Lang2 (per course).
+      function defaultLangOf(slot) {
+        return slot === 1 ? course().lang : course().to.lang;
+      }
+      function getLangForSlot(slot) {
+        return localStorage.getItem(key("lang" + slot + "Lang")) || defaultLangOf(slot);
+      }
+      function getVoiceForSlot(slot) {
+        const voices = window.speechSynthesis.getVoices();
+        const savedURI = localStorage.getItem(key("lang" + slot + "VoiceURI"));
+        if (savedURI) {
+          const saved = voices.find(v => v.voiceURI === savedURI);
+          if (saved) return saved;
+        }
+        return getVoice(getLangForSlot(slot));
+      }
+      function formatLangName(shortCode) {
+        try {
+          const names = new Intl.DisplayNames(["en"], { type: "language" });
+          const label = names.of(shortCode);
+          if (label && label.toLowerCase() !== shortCode.toLowerCase()) {
+            return `${label} (${shortCode.toUpperCase()})`;
+          }
+        } catch (e) {}
+        return shortCode.toUpperCase();
+      }
+
+      // Lets the user manually pick both the language and installed voice for
+      // Lang1 or Lang2 in the current course. Choices are remembered per course.
+      function pickVoice(slot, overrideShortLang) {
+        const allVoices = window.speechSynthesis.getVoices();
+        if (!allVoices.length) {
+          alert("No voices reported yet. Try again in a second, or reload the page.");
           return;
         }
 
-        const currentURI = localStorage.getItem('voiceURI_' + shortLang);
+        const currentLang = getLangForSlot(slot);
+        const selectedShort = (overrideShortLang || currentLang.split('-')[0]).toLowerCase();
+        const currentURI = localStorage.getItem(key("lang" + slot + "VoiceURI"))
+          || localStorage.getItem('voiceURI_' + selectedShort);
+
+        const langSet = new Set(allVoices.map(v => v.lang.split('-')[0].toLowerCase()).filter(Boolean));
+        langSet.add(selectedShort);
+        const langs = [...langSet].sort((a, b) => formatLangName(a).localeCompare(formatLangName(b)));
+
+        const voices = allVoices
+          .filter(v => v.lang.toLowerCase().startsWith(selectedShort))
+          .sort((a, b) => voiceScore(b) - voiceScore(a)); // best first, robotic last
+
         const overlay = document.getElementById('voice-modal-overlay');
         const title = document.getElementById('voice-modal-title');
         const list = document.getElementById('voice-modal-list');
 
-        title.textContent = `Pick a ${shortLang.toUpperCase()} voice`;
+        title.textContent = `Lang${slot} Language & Voice`;
         list.innerHTML = '';
         overlay.classList.remove('see-through');
         document.getElementById('voice-modal-cancel').textContent = 'Cancel';
+
+        const pickerRow = document.createElement('div');
+        pickerRow.className = 'voice-lang-picker';
+        const pickerLabel = document.createElement('label');
+        pickerLabel.htmlFor = 'voice-lang-select';
+        pickerLabel.textContent = 'Language';
+        const select = document.createElement('select');
+        select.id = 'voice-lang-select';
+        select.className = 'voice-lang-select';
+        langs.forEach((code) => {
+          const opt = document.createElement('option');
+          opt.value = code;
+          opt.textContent = formatLangName(code);
+          if (code === selectedShort) opt.selected = true;
+          select.appendChild(opt);
+        });
+        select.onchange = () => {
+          const newCode = select.value;
+          const matching = allVoices
+            .filter(v => v.lang.toLowerCase().startsWith(newCode))
+            .sort((a, b) => voiceScore(b) - voiceScore(a));
+          localStorage.setItem(key("lang" + slot + "Lang"), matching.length ? matching[0].lang : newCode);
+          localStorage.removeItem(key("lang" + slot + "VoiceURI"));
+          updateButtonsUI();
+          pickVoice(slot, newCode);
+        };
+        pickerRow.appendChild(pickerLabel);
+        pickerRow.appendChild(select);
+        list.appendChild(pickerRow);
+
+        if (!voices.length) {
+          const empty = document.createElement('div');
+          empty.style.cssText = 'padding:16px;text-align:center;opacity:0.65;font-size:0.9rem';
+          empty.textContent = `No ${selectedShort.toUpperCase()} voices installed on this device.`;
+          list.appendChild(empty);
+        }
 
         voices.forEach((v, i) => {
           const btn = document.createElement('button');
           btn.className = 'voice-option' + (v.voiceURI === currentURI ? ' current' : '');
           btn.style.animationDelay = `${80 + Math.min(i, 12) * 28}ms`; // the list builds up row by row
           btn.innerHTML = `${escapeHtml(v.name)}<span class="voice-option-lang">${escapeHtml(v.lang)}${v.voiceURI === currentURI ? ' · current' : ''}</span>`;
-          btn.onclick = () => selectVoice(shortLang, v.voiceURI, btn);
+          btn.onclick = () => selectVoice(slot, v.lang, v.voiceURI, btn);
           list.appendChild(btn);
         });
 
@@ -1062,8 +1165,12 @@
       }
 
       // The picked row lights up for a moment before the sheet closes.
-      function selectVoice(shortLang, voiceURI, btn) {
+      function selectVoice(slot, fullLang, voiceURI, btn) {
+        const shortLang = fullLang.split('-')[0].toLowerCase();
+        localStorage.setItem(key("lang" + slot + "Lang"), fullLang);
+        localStorage.setItem(key("lang" + slot + "VoiceURI"), voiceURI);
         localStorage.setItem('voiceURI_' + shortLang, voiceURI);
+        updateButtonsUI();
         document.querySelectorAll('.voice-option.current').forEach(o => o.classList.remove('current'));
         btn.classList.add('current', 'picked');
         setTimeout(closeVoiceModal, calm ? 0 : 170);
@@ -1241,16 +1348,19 @@
         document.title = `${c.name} Trainer`;
         applyFontSizes();
         document.getElementById("course-toggle").innerHTML = `${c.flag} ${c.name}`;
-        document.getElementById("lang1-voice").innerHTML = `${tag} Voice`;
-        document.getElementById("lang2-voice").innerHTML = `${c.to.short.toUpperCase()} Voice`;
+        document.getElementById("lang1-voice").innerHTML = `Lang1 Voice`;
+        document.getElementById("lang2-voice").innerHTML = `Lang2 Voice`;
 
         const lang1Btn = document.getElementById("lang1-toggle");
         const lang2Btn = document.getElementById("lang2-toggle");
 
-        lang1Btn.innerHTML = `${c.flag} ${tag}: ${settings.lang1Repeat === 0 ? "OFF" : settings.lang1Repeat + "x"}`;
+        const lang1Tag = getLangForSlot(1).split("-")[0].toUpperCase();
+        const lang2Tag = getLangForSlot(2).split("-")[0].toUpperCase();
+
+        lang1Btn.innerHTML = `${lang1Tag}: ${settings.lang1Repeat === 0 ? "OFF" : settings.lang1Repeat + "x"}`;
         lang1Btn.className = "top-btn " + (settings.lang1Repeat === 0 ? "state-off" : "state-" + settings.lang1Repeat + "x");
 
-        lang2Btn.innerHTML = `${c.to.flag} ${c.to.short.toUpperCase()}: ${settings.lang2Repeat === 0 ? "OFF" : "1x"}`;
+        lang2Btn.innerHTML = `${lang2Tag}: ${settings.lang2Repeat === 0 ? "OFF" : "1x"}`;
         lang2Btn.className = "top-btn " + (settings.lang2Repeat === 0 ? "state-off" : "state-1x");
       }
 
@@ -1282,10 +1392,11 @@
         if (!word) return;
         stopSpeech();
         const run = speechRun;
-        const lang = el.closest(".tr-lang1") ? course().lang : course().to.lang;
+        const slot = el.closest(".tr-lang1") ? 1 : 2;
+        const lang = getLangForSlot(slot);
         const m = new SpeechSynthesisUtterance(word);
         m.lang = lang;
-        const voice = getVoice(lang);
+        const voice = getVoiceForSlot(slot);
         if (voice) m.voice = voice;
         m.onend = m.onerror = () => { if (run === speechRun) setSpeaking(0); };
         document.body.classList.add("speaking");
@@ -1315,11 +1426,13 @@
         if (run !== speechRun) return; // NEXT, Repeat or a course switch came first
 
         const queue = [];
+        const lang1 = getLangForSlot(1);
+        const lang2 = getLangForSlot(2);
         for (let i = 0; i < settings.lang1Repeat; i++) {
-          queue.push({ text: lang1Of(item), lang: course().lang, line: 1 });
+          queue.push({ text: lang1Of(item), lang: lang1, line: 1 });
         }
         for (let i = 0; i < settings.lang2Repeat; i++) {
-          queue.push({ text: lang2Of(item), lang: course().to.lang, line: 2 });
+          queue.push({ text: lang2Of(item), lang: lang2, line: 2 });
         }
 
         playQueue(queue, 0, run);
@@ -1340,7 +1453,7 @@
 
         // Always set the voice explicitly (including iOS) - relying on
         // .lang alone isn't reliably picking the right system voice.
-        const voice = getVoice(lang);
+        const voice = getVoiceForSlot(line);
         if (voice) m.voice = voice;
 
         m.onend = () => {
